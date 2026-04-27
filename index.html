@@ -1,0 +1,258 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>The Intent Layer — noon DS · Kumar Abhishek</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@300;400;500&family=Geist+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+:root {
+  --white: #FFFFFF;
+  --surface: #FAFAFA;
+  --surface-2: #F4F4F3;
+  --border: #E8E8E7;
+  --border-strong: #D1D1CF;
+  --text-1: #1A1A18;
+  --text-2: #6B6B69;
+  --text-3: #9B9B99;
+  --accent: #0F62FE;
+  --accent-bg: #EFF4FF;
+  --font: 'Geist', -apple-system, sans-serif;
+  --mono: 'Geist Mono', monospace;
+}
+
+html, body {
+  height: 100%;
+  font-family: var(--font);
+  background: var(--white);
+  color: var(--text-1);
+  -webkit-font-smoothing: antialiased;
+}
+
+/* ── LAYOUT ── */
+.page {
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+}
+
+/* ── TOPBAR ── */
+.topbar {
+  height: 48px;
+  border-bottom: 0.5px solid var(--border);
+  display: flex; align-items: center;
+  padding: 0 32px;
+  justify-content: space-between;
+}
+.logo {
+  display: flex; align-items: center; gap: 8px;
+  font-size: 13px; font-weight: 500; color: var(--text-1);
+  text-decoration: none;
+}
+.logo-mark {
+  width: 22px; height: 22px;
+  background: var(--text-1); border-radius: 5px;
+  display: flex; align-items: center; justify-content: center;
+}
+.topbar-meta {
+  font-size: 12px; color: var(--text-3);
+  font-family: var(--mono);
+}
+
+/* ── HERO ── */
+.hero {
+  flex: 1;
+  display: flex; align-items: center; justify-content: center;
+  padding: 80px 32px;
+}
+.hero-inner {
+  max-width: 600px; width: 100%;
+}
+
+.eyebrow {
+  font-size: 11px; font-weight: 600;
+  color: var(--text-3); text-transform: uppercase;
+  letter-spacing: 0.8px; margin-bottom: 20px;
+  display: flex; align-items: center; gap: 8px;
+}
+.eyebrow::before {
+  content: '';
+  display: inline-block;
+  width: 20px; height: 0.5px;
+  background: var(--border-strong);
+}
+
+h1 {
+  font-size: 36px; font-weight: 400;
+  color: var(--text-1); line-height: 1.2;
+  letter-spacing: -0.8px; margin-bottom: 16px;
+}
+h1 em {
+  font-style: normal; color: var(--text-3);
+}
+
+.lede {
+  font-size: 15px; color: var(--text-2);
+  line-height: 1.7; margin-bottom: 48px;
+  max-width: 480px;
+}
+
+/* ── SCREEN CARDS ── */
+.screens {
+  display: flex; flex-direction: column; gap: 12px;
+  margin-bottom: 48px;
+}
+
+.screen-card {
+  display: flex; align-items: center;
+  border: 0.5px solid var(--border);
+  border-radius: 10px;
+  padding: 18px 20px;
+  text-decoration: none;
+  transition: all 0.15s ease;
+  background: var(--white);
+  gap: 16px;
+}
+.screen-card:hover {
+  border-color: var(--text-1);
+  background: var(--surface);
+  transform: translateY(-1px);
+  box-shadow: 0 4px 16px rgba(0,0,0,0.06);
+}
+.screen-card:hover .card-arrow { transform: translateX(2px); }
+
+.card-num {
+  font-size: 11px; font-family: var(--mono);
+  color: var(--text-3); flex-shrink: 0;
+  width: 24px;
+}
+.card-body { flex: 1; }
+.card-label {
+  font-size: 10px; font-weight: 600;
+  color: var(--text-3); text-transform: uppercase;
+  letter-spacing: 0.6px; margin-bottom: 3px;
+}
+.card-title {
+  font-size: 14px; font-weight: 500;
+  color: var(--text-1); margin-bottom: 3px;
+}
+.card-desc {
+  font-size: 12px; color: var(--text-2);
+  line-height: 1.45;
+}
+.card-arrow {
+  color: var(--text-3); flex-shrink: 0;
+  transition: transform 0.15s ease;
+}
+
+/* ── DIVIDER ── */
+.divider {
+  height: 0.5px; background: var(--border);
+  margin-bottom: 24px;
+}
+
+/* ── META ── */
+.meta {
+  display: flex; align-items: center; justify-content: space-between;
+}
+.meta-left { display: flex; flex-direction: column; gap: 3px; }
+.meta-name {
+  font-size: 13px; font-weight: 500; color: var(--text-1);
+}
+.meta-role {
+  font-size: 12px; color: var(--text-2);
+}
+.meta-right {
+  font-size: 11px; font-family: var(--mono);
+  color: var(--text-3); text-align: right;
+  line-height: 1.6;
+}
+
+/* ── RESPONSIVE ── */
+@media (max-width: 600px) {
+  h1 { font-size: 28px; }
+  .topbar { padding: 0 20px; }
+  .hero { padding: 48px 20px; }
+}
+</style>
+</head>
+<body>
+<div class="page">
+
+  <div class="topbar">
+    <div class="logo">
+      <div class="logo-mark">
+        <svg width="12" height="12" viewBox="0 0 12 12" fill="none">
+          <rect x="1" y="1" width="4" height="4" rx="1" fill="white"/>
+          <rect x="7" y="1" width="4" height="4" rx="1" fill="white"/>
+          <rect x="1" y="7" width="4" height="4" rx="1" fill="white"/>
+          <rect x="7" y="7" width="4" height="4" rx="1" fill="white" opacity="0.4"/>
+        </svg>
+      </div>
+      noon DS
+    </div>
+    <div class="topbar-meta">Principal PD Exercise · April 2026</div>
+  </div>
+
+  <div class="hero">
+    <div class="hero-inner">
+
+      <div class="eyebrow">Take-home exercise</div>
+
+      <h1>The Intent Layer<em>.</em></h1>
+
+      <p class="lede">
+        AI is implementing design systems. It reads tokens, variants, spacing.
+        It cannot read reasoning. This is a proposal for what the missing layer looks like —
+        and how it gets captured at the moment of creation.
+      </p>
+
+      <div class="screens">
+        <a class="screen-card" href="Screen_1_Canvas.html">
+          <div class="card-num">01</div>
+          <div class="card-body">
+            <div class="card-label">Authoring moment</div>
+            <div class="card-title">Canvas — Intent Capture</div>
+            <div class="card-desc">A design system author finishes building a component. The system initiates capture. Natural language in, structured MDX out.</div>
+          </div>
+          <div class="card-arrow">
+            <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M3 8h10M9 5l4 3-4 3"/></svg>
+          </div>
+        </a>
+
+        <a class="screen-card" href="Screen_2_Documentation.html">
+          <div class="card-num">02</div>
+          <div class="card-body">
+            <div class="card-label">Consumption moment</div>
+            <div class="card-title">Documentation — The Intent View</div>
+            <div class="card-desc">What documented intent looks like at the point of reading. Human view for designers, structured source for AI. One file, two audiences.</div>
+          </div>
+          <div class="card-arrow">
+            <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M3 8h10M9 5l4 3-4 3"/></svg>
+          </div>
+        </a>
+      </div>
+
+      <div class="divider"></div>
+
+      <div class="meta">
+        <div class="meta-left">
+          <div class="meta-name">Kumar Abhishek</div>
+          <div class="meta-role">Founding Product Designer · Nagent AI</div>
+        </div>
+        <div class="meta-right">
+          kumarishere.com<br>
+          April 2026
+        </div>
+      </div>
+
+    </div>
+  </div>
+
+</div>
+</body>
+</html>
