@@ -1,0 +1,1171 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>S1 — Authoring · noon DS</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@300;400;500&family=Geist+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+:root {
+  --white: #FFFFFF;
+  --surface: #FAFAFA;
+  --surface-2: #F4F4F3;
+  --canvas-bg: #E8E6E3;
+  --border: #E8E8E7;
+  --border-strong: #D1D1CF;
+  --text-1: #1A1A18;
+  --text-2: #6B6B69;
+  --text-3: #9B9B99;
+  --accent: #0F62FE;
+  --accent-bg: #EFF4FF;
+  --accent-border: #C7D9FF;
+  --green: #198038;
+  --green-bg: #DEFBE6;
+  --amber: #8A6300;
+  --amber-bg: #FFF3D0;
+  --red: #A2191F;
+  --red-bg: #FFF1F1;
+  --red-border: #FECDCE;
+  --purple: #6929C4;
+  --purple-light: #EDE0FF;
+  --teal: #007D79;
+  --teal-light: #D9FBFB;
+  --font: 'Geist', -apple-system, sans-serif;
+  --mono: 'Geist Mono', monospace;
+  --left-w: 216px;
+  --right-w: 288px;
+}
+
+html, body { height: 100%; font-family: var(--font); color: var(--text-1); -webkit-font-smoothing: antialiased; overflow: hidden; }
+
+/* ── SCROLLBARS ── */
+::-webkit-scrollbar { width: 2px; }
+::-webkit-scrollbar-track { background: transparent; margin: 4px; }
+::-webkit-scrollbar-thumb { background: transparent; border-radius: 99px; }
+.panel-body:hover::-webkit-scrollbar-thumb,
+.lp-body:hover::-webkit-scrollbar-thumb { background: rgba(0,0,0,0.15); }
+.panel-body, .lp-body { scrollbar-width: thin; scrollbar-color: transparent transparent; }
+
+/* ══════════════════════════════════════════
+   FIGMA-LIKE SHELL — no topbar
+══════════════════════════════════════════ */
+.shell { display: flex; height: 100vh; width: 100vw; }
+
+/* ══════════════════════════════════════════
+   LEFT PANEL
+══════════════════════════════════════════ */
+.left-panel {
+  width: var(--left-w); background: var(--white);
+  border-right: 0.5px solid var(--border);
+  display: flex; flex-direction: column;
+  flex-shrink: 0; z-index: 10; height: 100vh;
+}
+
+.lp-head {
+  height: 44px; padding: 0 10px;
+  border-bottom: 0.5px solid var(--border);
+  display: flex; align-items: center; justify-content: space-between;
+  flex-shrink: 0;
+}
+.app-logo {
+  display: flex; align-items: center; gap: 6px;
+  font-size: 12.5px; font-weight: 500; color: var(--text-1); text-decoration: none;
+}
+.logo-mark { width: 20px; height: 20px; background: var(--text-1); border-radius: 4px; display: flex; align-items: center; justify-content: center; }
+.lp-nav { display: flex; gap: 2px; }
+.lp-nav-btn {
+  font-size: 11px; color: var(--text-2); padding: 3px 7px; border-radius: 4px;
+  cursor: pointer; text-decoration: none; display: inline-block; transition: all 0.1s;
+  border: none; background: none; font-family: var(--font);
+}
+.lp-nav-btn:hover { background: var(--surface-2); color: var(--text-1); }
+.lp-nav-btn.active { background: var(--surface-2); color: var(--text-1); font-weight: 500; }
+
+.lp-toolbar {
+  height: 36px; padding: 0 6px;
+  border-bottom: 0.5px solid var(--border);
+  display: flex; align-items: center; gap: 1px; flex-shrink: 0;
+}
+.lp-tool {
+  width: 26px; height: 26px; border-radius: 4px; display: flex; align-items: center; justify-content: center;
+  border: none; background: none; cursor: pointer; color: var(--text-2); transition: all 0.1s;
+}
+.lp-tool:hover { background: var(--surface-2); color: var(--text-1); }
+.lp-tool.active { background: var(--accent-bg); color: var(--accent); }
+.lp-sep { width: 0.5px; height: 14px; background: var(--border); margin: 0 3px; }
+
+.lp-body { flex: 1; overflow-y: auto; padding: 8px 0; }
+
+.lp-section-label {
+  font-size: 10px; font-weight: 600; color: var(--text-2);
+  text-transform: uppercase; letter-spacing: 0.6px;
+  padding: 12px 12px 6px; display: flex; align-items: center; justify-content: space-between;
+}
+.lp-section-label button { background: none; border: none; cursor: pointer; color: var(--text-3); display: flex; align-items: center; }
+.lp-section-label button:hover { color: var(--text-1); }
+
+.layer-item {
+  display: flex; align-items: center; gap: 6px;
+  padding: 5px 12px; font-size: 12px; color: var(--text-2);
+  cursor: pointer; transition: background 0.08s;
+}
+.layer-item:hover { background: var(--surface); color: var(--text-1); }
+.layer-item.selected { background: var(--accent-bg); color: var(--accent); }
+.layer-item.selected .layer-icon { color: var(--accent); }
+.layer-icon { flex-shrink: 0; color: var(--text-3); display: flex; align-items: center; }
+.layer-indent { padding-left: 24px; }
+.layer-indent-2 { padding-left: 36px; }
+
+.lp-divider { height: 0.5px; background: var(--border); margin: 8px 0; }
+
+.lp-frame-chip {
+  display: flex; align-items: center; gap: 6px;
+  padding: 6px 10px 6px 12px; font-size: 12px;
+  color: var(--text-2); cursor: pointer;
+}
+.lp-frame-chip:hover { background: var(--surface); }
+.lp-frame-chip.sel { background: var(--accent-bg); color: var(--accent); }
+.chip-dot { width: 6px; height: 6px; border-radius: 2px; flex-shrink: 0; }
+.chip-comp { background: var(--purple); }
+.chip-pair { background: var(--teal); }
+.chip-ex { background: var(--amber); }
+
+/* zoom info bottom */
+.lp-foot {
+  border-top: 0.5px solid var(--border); padding: 8px 12px;
+  display: flex; align-items: center; justify-content: space-between; flex-shrink: 0;
+}
+.zoom-ctrl { display: flex; align-items: center; gap: 4px; }
+.zoom-btn { width: 22px; height: 22px; border: none; background: none; border-radius: 3px; cursor: pointer; color: var(--text-2); font-size: 14px; display: flex; align-items: center; justify-content: center; }
+.zoom-btn:hover { background: var(--surface-2); }
+.zoom-val { font-size: 11px; font-family: var(--mono); color: var(--text-2); min-width: 32px; text-align: center; }
+.view-seg { display: flex; background: var(--surface-2); border-radius: 5px; padding: 2px; gap: 1px; }
+.vs-btn { font-size: 11px; padding: 3px 8px; border-radius: 4px; border: none; background: none; cursor: pointer; font-family: var(--font); color: var(--text-2); }
+.vs-btn.active { background: var(--white); color: var(--text-1); font-weight: 500; }
+
+/* ══════════════════════════════════════════
+   CANVAS
+══════════════════════════════════════════ */
+.canvas-area {
+  flex: 1; position: relative; overflow: hidden;
+  background: var(--canvas-bg);
+  background-image: radial-gradient(circle, #C4C0BC 1px, transparent 1px);
+  background-size: 20px 20px;
+}
+
+.canvas-world {
+  position: absolute;
+  transform-origin: 0 0;
+  transform: scale(0.74) translate(60px, 50px);
+  width: 1100px; height: 780px;
+}
+
+/* ── FIGMA-STYLE FRAMES ── */
+.cf {
+  position: absolute;
+  background: transparent;
+}
+
+/* Frame label — sits above, outside frame */
+.cf-label {
+  position: absolute; top: -22px; left: 0;
+  display: flex; align-items: center; gap: 5px;
+  font-size: 11px; font-family: var(--font);
+  white-space: nowrap; user-select: none;
+}
+.cf-label-icon { display: flex; align-items: center; }
+.cf-label-text { font-size: 11px; font-weight: 500; }
+
+/* Component frame — solid thin border, purple diamond icon */
+.cf-component .cf-label-text { color: var(--purple); }
+.cf-component-inner {
+  border: 1.5px dashed var(--purple);
+  border-radius: 2px;
+  background: transparent;
+  width: 100%; height: 100%;
+  position: relative;
+}
+
+/* Selected state — thicker border + handles */
+.cf-component.selected .cf-component-inner { border-color: var(--purple); border-width: 2px; border-style: dashed; }
+
+/* Pairings frame — dashed teal */
+.cf-pairings .cf-label-text { color: var(--teal); }
+.cf-pairings-inner {
+  border: 1.5px dashed var(--teal);
+  border-radius: 2px;
+  background: transparent;
+  width: 100%; height: 100%; position: relative;
+}
+.cf-pairings.selected .cf-pairings-inner { border-width: 2px; }
+
+/* Examples frame — dashed amber */
+.cf-examples .cf-label-text { color: var(--amber); }
+.cf-examples-inner {
+  border: 1.5px dashed #D97706;
+  border-radius: 2px;
+  background: transparent;
+  width: 100%; height: 100%; position: relative;
+}
+.cf-examples.selected .cf-examples-inner { border-width: 2px; }
+
+/* Selection handles */
+.sel-handle {
+  position: absolute; width: 6px; height: 6px;
+  background: var(--white); border-radius: 1px;
+  border: 1.5px solid var(--purple);
+}
+.sh-tl { top: -4px; left: -4px; }
+.sh-tr { top: -4px; right: -4px; }
+.sh-bl { bottom: -4px; left: -4px; }
+.sh-br { bottom: -4px; right: -4px; }
+.sh-tm { top: -4px; left: calc(50% - 3px); }
+.sh-bm { bottom: -4px; left: calc(50% - 3px); }
+.sh-ml { top: calc(50% - 3px); left: -4px; }
+.sh-mr { top: calc(50% - 3px); right: -4px; }
+
+/* Teal handles for pairings */
+.cf-pairings .sel-handle { border-color: var(--teal); }
+/* Amber handles for examples */
+.cf-examples .sel-handle { border-color: #D97706; }
+
+/* ── FRAME CONTENT ── */
+.frame-content { padding: 14px 14px; }
+
+/* Component frame content */
+.fc-section { margin-bottom: 14px; }
+.fc-section:last-child { margin-bottom: 0; }
+.fc-section-label {
+  font-size: 10px; font-weight: 400; color: var(--text-2);
+  margin-bottom: 7px;
+}
+.fc-row { display: flex; gap: 6px; align-items: center; flex-wrap: wrap; }
+.fc-divider { height: 0.5px; background: var(--border); margin: 10px 0; }
+
+.btn { display: inline-flex; align-items: center; gap: 5px; border-radius: 5px; font-size: 11.5px; font-weight: 500; cursor: default; border: none; font-family: var(--font); padding: 5px 12px; white-space: nowrap; }
+.btn-primary { background: var(--text-1); color: white; }
+.btn-secondary { background: var(--surface-2); color: var(--text-1); }
+.btn-ghost { background: none; color: var(--text-2); }
+.btn-destructive { background: var(--red-bg); color: var(--red); border: 0.5px solid var(--red-border); }
+
+.size-chip { display: inline-flex; align-items: center; gap: 5px; }
+.sc-lbl { font-size: 10px; color: var(--text-2); }
+
+.btn-xs { padding: 2px 8px; font-size: 9.5px; border-radius: 3px; background: var(--text-1); color: white; font-family: var(--font); font-weight: 500; cursor: default; border: none; }
+.btn-sm { padding: 4px 10px; font-size: 10.5px; border-radius: 4px; background: var(--text-1); color: white; font-family: var(--font); font-weight: 500; cursor: default; border: none; }
+.btn-md { padding: 6px 12px; font-size: 11.5px; border-radius: 5px; background: var(--text-1); color: white; font-family: var(--font); font-weight: 500; cursor: default; border: none; }
+.btn-lg { padding: 9px 16px; font-size: 12.5px; border-radius: 6px; background: var(--text-1); color: white; font-family: var(--font); font-weight: 500; cursor: default; border: none; }
+
+.state-normal { padding: 5px 12px; font-size: 11.5px; border-radius: 5px; background: var(--text-1); color: white; font-family: var(--font); font-weight: 500; cursor: default; border: none; }
+.state-hover { padding: 5px 12px; font-size: 11.5px; border-radius: 5px; background: rgba(26,26,24,0.78); color: white; font-family: var(--font); font-weight: 500; cursor: default; border: none; }
+.state-disabled { padding: 5px 12px; font-size: 11.5px; border-radius: 5px; background: var(--surface-2); color: var(--text-3); font-family: var(--font); font-weight: 500; cursor: default; border: none; }
+.state-loading { padding: 5px 12px; font-size: 11.5px; border-radius: 5px; background: var(--text-1); color: white; font-family: var(--font); font-weight: 500; cursor: default; border: none; display: inline-flex; align-items: center; gap: 5px; }
+.spinner { width: 9px; height: 9px; border: 1.5px solid rgba(255,255,255,0.3); border-top-color: white; border-radius: 50%; animation: spin 0.7s linear infinite; }
+@keyframes spin { to { transform: rotate(360deg); } }
+
+/* Pairing frame content */
+.pair-item { margin-bottom: 12px; padding-bottom: 12px; border-bottom: 0.5px solid var(--border); }
+.pair-item:last-child { margin-bottom: 0; padding-bottom: 0; border-bottom: none; }
+.pair-ctx { font-size: 10px; font-weight: 500; color: var(--text-2); margin-bottom: 7px; }
+.pair-row { display: flex; gap: 7px; align-items: center; margin-bottom: 5px; }
+.pair-intent { display: none; }
+.pair-add { display: flex; align-items: center; gap: 5px; font-size: 11px; color: var(--text-3); cursor: pointer; padding: 5px 0; border: none; background: none; font-family: var(--font); }
+.pair-add:hover { color: var(--text-1); }
+
+/* Example frame content */
+.ex-section-label { font-size: 10px; font-weight: 500; color: var(--text-2); margin-bottom: 8px; padding: 0 0 4px; border-bottom: 0.5px solid var(--border); display: flex; align-items: center; justify-content: space-between; }
+.ex-auto-label { color: var(--text-2); }
+.ex-manual-label { color: var(--text-2); }
+.auto-badge { font-size: 9px; background: var(--surface-2); color: var(--text-2); padding: 1px 6px; border-radius: 3px; }
+.ex-row { display: flex; gap: 9px; margin-bottom: 10px; }
+
+.ex-card { flex: 1; background: var(--white); border: 0.5px solid var(--border); border-radius: 6px; padding: 9px; }
+.ex-card-label { font-size: 10px; font-weight: 500; color: var(--text-2); margin-bottom: 7px; }
+.ex-card-img { background: var(--surface-2); border-radius: 3px; height: 28px; margin-bottom: 6px; display: flex; align-items: center; justify-content: center; }
+.ex-card-title { font-size: 10px; font-weight: 500; color: var(--text-1); margin-bottom: 2px; }
+.ex-card-sub { font-size: 9px; color: var(--text-2); margin-bottom: 6px; }
+.ex-card-btns { display: flex; gap: 4px; }
+.ex-modal { background: var(--white); border: 0.5px solid var(--border); border-radius: 6px; padding: 9px; }
+.ex-modal-title { font-size: 10px; font-weight: 500; color: var(--text-1); margin-bottom: 3px; }
+.ex-modal-body { font-size: 9px; color: var(--text-2); margin-bottom: 7px; line-height: 1.4; }
+.ex-modal-footer { display: flex; gap: 5px; justify-content: flex-end; }
+
+.ex-manual-area { border: 1px dashed var(--border-strong); border-radius: 5px; padding: 10px; display: flex; align-items: center; justify-content: center; min-height: 52px; }
+.ex-add-btn { display: flex; align-items: center; gap: 5px; font-size: 11px; color: var(--text-2); cursor: pointer; border: none; background: none; font-family: var(--font); }
+.ex-add-btn:hover { color: var(--text-1); }
+
+/* ── FRAME MARK READY BADGE ── */
+.frame-ready-badge {
+  position: absolute; top: -22px; right: 0;
+  display: inline-flex; align-items: center; gap: 4px;
+  font-size: 9.5px; font-weight: 500;
+  background: var(--surface-2); color: var(--text-2);
+  border: 0.5px solid var(--border);
+  padding: 2px 8px; border-radius: 20px;
+}
+
+/* ── SVG CONNECTORS ── */
+.canvas-svg { position: absolute; top: 0; left: 0; width: 100%; height: 100%; pointer-events: none; overflow: visible; }
+
+/* ── MARK READY BUTTON ── */
+.mark-ready-wrap {
+  position: absolute; bottom: 16px; right: 16px;
+  display: flex; align-items: center; gap: 8px;
+}
+.mark-ready-btn {
+  display: inline-flex; align-items: center; gap: 7px;
+  background: var(--text-1); color: white;
+  font-size: 12.5px; font-weight: 500;
+  padding: 9px 18px; border-radius: 7px;
+  border: none; cursor: pointer; font-family: var(--font);
+  box-shadow: 0 3px 10px rgba(0,0,0,0.18);
+  transition: opacity 0.1s;
+}
+.mark-ready-btn:hover { opacity: 0.87; }
+
+/* ══════════════════════════════════════════
+   RIGHT CAPTURE PANEL
+══════════════════════════════════════════ */
+.right-panel {
+  width: var(--right-w); background: var(--white);
+  border-left: 0.5px solid var(--border);
+  display: flex; flex-direction: column;
+  flex-shrink: 0; height: 100vh; z-index: 10;
+}
+
+.rp-head {
+  height: 44px; padding: 0 14px;
+  border-bottom: 0.5px solid var(--border);
+  display: flex; align-items: center; justify-content: space-between;
+  flex-shrink: 0;
+}
+.rp-title { font-size: 12.5px; font-weight: 500; color: var(--text-1); display: flex; align-items: center; gap: 7px; }
+.rp-comp-chip { font-size: 10.5px; color: var(--text-2); background: var(--surface-2); padding: 2px 8px; border-radius: 20px; }
+.rp-progress { display: flex; gap: 4px; align-items: center; }
+.pd { width: 6px; height: 6px; border-radius: 50%; }
+.pd-done { background: var(--green); }
+.pd-active { background: var(--text-1); }
+.pd-empty { background: var(--border-strong); }
+
+/* Panel mode toggle */
+.rp-toggle-bar {
+  padding: 10px 14px;
+  border-bottom: 0.5px solid var(--border);
+  flex-shrink: 0;
+}
+.panel-toggle { display: inline-flex; background: var(--surface-2); border-radius: 7px; padding: 2px; gap: 2px; width: 100%; }
+.pt-btn { flex: 1; font-size: 12px; font-weight: 400; padding: 5px; border-radius: 5px; border: none; background: none; color: var(--text-2); cursor: pointer; font-family: var(--font); transition: all 0.1s; text-align: center; }
+.pt-btn.active { background: var(--white); color: var(--text-1); font-weight: 500; box-shadow: 0 1px 3px rgba(0,0,0,0.08); }
+
+/* Context bar — shows selected frame */
+.rp-context {
+  padding: 8px 14px;
+  border-bottom: 0.5px solid var(--border);
+  flex-shrink: 0;
+  background: var(--white);
+  display: flex; align-items: center; gap: 7px;
+}
+.rp-ctx-icon { display: flex; align-items: center; color: var(--purple); }
+.rp-ctx-label { font-size: 11.5px; color: var(--text-1); font-weight: 500; }
+.rp-ctx-sub { font-size: 10.5px; color: var(--text-2); margin-left: auto; }
+
+/* Panel body */
+.panel-body { flex: 1; overflow-y: auto; display: flex; flex-direction: column; }
+
+/* HUMAN VIEW */
+#panel-human { padding: 0; gap: 0; }
+
+.ph-section { padding: 16px 14px; border-bottom: 0.5px solid var(--border); display: flex; flex-direction: column; gap: 12px; }
+.ph-section:last-child { border-bottom: none; }
+
+/* Inferred block */
+.inferred-block {
+  background: var(--surface);
+  border: 0.5px solid var(--border);
+  border-radius: 7px; padding: 10px 11px;
+}
+.inf-label {
+  font-size: 9.5px; font-weight: 600; color: var(--text-2);
+  text-transform: uppercase; letter-spacing: 0.6px;
+  margin-bottom: 8px; display: flex; align-items: center; gap: 5px;
+}
+.inf-chips { display: flex; flex-wrap: wrap; gap: 5px; }
+.inf-chip { font-size: 10px; font-family: var(--mono); background: var(--white); border: 0.5px solid var(--border-strong); padding: 2px 7px; border-radius: 3px; color: var(--text-2); }
+.inf-chip-accent { background: var(--accent-bg); border-color: var(--accent-border); color: var(--accent); }
+
+/* Question blocks */
+.q-num { font-size: 9.5px; font-weight: 600; color: var(--text-2); text-transform: uppercase; letter-spacing: 0.6px; }
+.q-label { font-size: 13px; font-weight: 500; color: var(--text-1); margin-top: 2px; }
+.q-sub { font-size: 11.5px; color: var(--text-2); line-height: 1.45; margin-top: 3px; }
+
+.q-answered {
+  font-size: 12.5px; color: var(--text-1); line-height: 1.55;
+  background: var(--surface); border: 0.5px solid var(--border);
+  border-radius: 6px; padding: 9px 11px;
+  display: flex; align-items: flex-start; gap: 7px; margin-top: 8px;
+}
+.q-check { color: var(--green); flex-shrink: 0; margin-top: 1px; }
+
+.q-input {
+  width: 100%; font-family: var(--font); font-size: 12.5px;
+  border: 0.5px solid var(--border-strong); border-radius: 6px;
+  padding: 9px 11px; color: var(--text-1); outline: none;
+  background: var(--white); line-height: 1.45; resize: none;
+  transition: border-color 0.1s; margin-top: 8px;
+}
+.q-input:focus { border-color: var(--accent); box-shadow: 0 0 0 3px rgba(15,98,254,0.08); }
+.q-hint { font-size: 10.5px; color: var(--text-2); margin-top: 5px; }
+
+
+
+/* Pairing intent — different context when pairings frame selected */
+.pair-intent-block { display: flex; flex-direction: column; gap: 8px; }
+.pair-ctx-chip {
+  display: inline-flex; align-items: center; gap: 5px;
+  font-size: 11px; color: var(--text-2); background: var(--surface-2);
+  padding: 3px 9px; border-radius: 20px; width: fit-content;
+  border: 0.5px solid var(--border);
+}
+.pair-intent-input {
+  width: 100%; font-family: var(--font); font-size: 12.5px;
+  border: 0.5px solid var(--border-strong); border-radius: 6px;
+  padding: 9px 11px; color: var(--text-1); outline: none;
+  background: var(--white); line-height: 1.45; resize: none;
+  transition: border-color 0.1s;
+}
+.pair-intent-input:focus { border-color: var(--accent); box-shadow: 0 0 0 3px rgba(15,98,254,0.08); }
+.pair-intent-hint { font-size: 10.5px; color: var(--text-2); }
+
+.add-intent-btn {
+  display: flex; align-items: center; gap: 5px;
+  font-size: 12px; color: var(--text-2); background: none;
+  border: 0.5px dashed var(--border-strong); border-radius: 6px;
+  padding: 8px 12px; cursor: pointer; font-family: var(--font); width: 100%;
+  justify-content: center; transition: all 0.1s;
+}
+.add-intent-btn:hover { color: var(--text-1); border-color: var(--text-1); }
+
+/* SOURCE VIEW */
+#panel-source { display: none; flex-direction: column; }
+#panel-source.active { display: flex; }
+.source-note { font-size: 11px; color: var(--text-2); padding: 12px 14px 6px; line-height: 1.5; border-bottom: 0.5px solid var(--border); flex-shrink: 0; }
+.code-block { flex: 1; background: #1C1C1C; padding: 16px 14px; font-family: var(--mono); font-size: 11px; line-height: 1.85; overflow-y: auto; }
+.ck { color: #79B8FF; } .cs { color: #9ECBA4; } .cv { color: #E8C97A; }
+.cn { color: #EF9A9A; } .cc { color: #555; } .cp { color: #D4D0CB; }
+.cl { display: block; white-space: pre; }
+.cursor-blink { display: inline-block; width: 7px; height: 12px; background: #9ECBA4; vertical-align: middle; animation: blink 1s step-end infinite; }
+@keyframes blink { 50% { opacity: 0; } }
+
+/* Panel footer */
+.panel-footer {
+  padding: 12px 14px; border-top: 0.5px solid var(--border);
+  display: flex; gap: 8px; flex-shrink: 0;
+}
+.save-btn {
+  flex: 1; height: 34px; background: var(--text-1); color: white;
+  border: none; border-radius: 6px; font-size: 12.5px; font-weight: 500;
+  cursor: pointer; font-family: var(--font);
+  display: flex; align-items: center; justify-content: center; gap: 5px;
+}
+.save-btn:hover { opacity: 0.87; }
+.skip-btn {
+  height: 34px; padding: 0 14px; background: none;
+  border: 0.5px solid var(--border-strong); border-radius: 6px;
+  font-size: 12.5px; color: var(--text-2); cursor: pointer; font-family: var(--font);
+}
+</style>
+</head>
+<body>
+<div class="shell">
+
+<!-- ══════════════════════════════════════
+     LEFT PANEL — Figma-like
+══════════════════════════════════════════ -->
+<div class="left-panel">
+  <div class="lp-head">
+    <a class="app-logo" href="Screen_2_Documentation.html">
+      <div class="logo-mark">
+        <svg width="11" height="11" viewBox="0 0 12 12" fill="none">
+          <rect x="1" y="1" width="4" height="4" rx="1" fill="white"/>
+          <rect x="7" y="1" width="4" height="4" rx="1" fill="white"/>
+          <rect x="1" y="7" width="4" height="4" rx="1" fill="white"/>
+          <rect x="7" y="7" width="4" height="4" rx="1" fill="white" opacity="0.4"/>
+        </svg>
+      </div>
+      noon DS
+    </a>
+    <div class="lp-nav">
+      <button class="lp-nav-btn active">S1 — Authoring</button>
+      <a class="lp-nav-btn" href="Screen_2_Documentation.html">S2 — Documentation</a>
+    </div>
+  </div>
+
+  <div class="lp-toolbar">
+    <button class="lp-tool active" title="Select">
+      <svg width="13" height="13" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M3 2l10 5-5 1.5-2 5z"/></svg>
+    </button>
+    <div class="lp-sep"></div>
+    <button class="lp-tool" title="Frame">
+      <svg width="13" height="13" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="3" y="3" width="10" height="10" rx="1"/><path d="M3 6h10M3 10h10M6 3v10M10 3v10"/></svg>
+    </button>
+    <button class="lp-tool" title="Component">
+      <svg width="13" height="13" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M8 2l5 3v6l-5 3-5-3V5z"/></svg>
+    </button>
+    <button class="lp-tool" title="Connect">
+      <svg width="13" height="13" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M4 8h8M9 5l3 3-3 3"/></svg>
+    </button>
+    <button class="lp-tool" title="Text">
+      <svg width="13" height="13" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M3 4h10M8 4v9"/></svg>
+    </button>
+    <div class="lp-sep"></div>
+    <button class="lp-tool" title="Comment">
+      <svg width="13" height="13" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M2 3h12a1 1 0 011 1v6a1 1 0 01-1 1H5l-3 2V4a1 1 0 011-1z"/></svg>
+    </button>
+  </div>
+
+  <div class="lp-body">
+    <div class="lp-section-label">
+      Layers
+      <button><svg width="12" height="12" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M8 3v10M3 8h10"/></svg></button>
+    </div>
+
+    <!-- Component frame -->
+    <div class="lp-frame-chip sel" onclick="selectFrame('component')" style="margin-top:4px">
+      <svg width="10" height="10" viewBox="0 0 16 16" fill="var(--purple)" style="flex-shrink:0"><path d="M8 2l5 3v6l-5 3-5-3V5z"/></svg>
+      <span style="color:var(--text-1);font-size:12px;font-weight:500">Button</span>
+    </div>
+    <div class="layer-item layer-indent">
+      <svg width="9" height="9" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="2" y="5" width="12" height="6" rx="2"/></svg>
+      <span style="font-size:11.5px">Variants</span>
+    </div>
+    <div class="layer-item layer-indent">
+      <svg width="9" height="9" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M3 5h10M3 8h10M3 11h10"/></svg>
+      <span style="font-size:11.5px">Sizes</span>
+    </div>
+    <div class="layer-item layer-indent">
+      <svg width="9" height="9" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="8" cy="8" r="5"/></svg>
+      <span style="font-size:11.5px">States</span>
+    </div>
+
+    <div class="lp-divider"></div>
+
+    <!-- Pairings frame -->
+    <div class="lp-frame-chip" onclick="selectFrame('pairings')">
+      <svg width="10" height="10" viewBox="0 0 16 16" fill="none" stroke="var(--teal)" stroke-width="1.5" style="flex-shrink:0"><path d="M2 8h5M9 8h5M7 5l2 3-2 3"/></svg>
+      <span style="font-size:12px;color:var(--text-1)">Pairings</span>
+    </div>
+    <div class="layer-item layer-indent">
+      <svg width="9" height="9" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M3 8h10"/></svg>
+      <span style="font-size:11.5px">Modal footer</span>
+    </div>
+    <div class="layer-item layer-indent">
+      <svg width="9" height="9" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M3 8h10"/></svg>
+      <span style="font-size:11.5px">Danger confirm</span>
+    </div>
+    <div class="layer-item layer-indent">
+      <svg width="9" height="9" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M3 8h10"/></svg>
+      <span style="font-size:11.5px">Form footer</span>
+    </div>
+
+    <div class="lp-divider"></div>
+
+    <!-- Examples frame -->
+    <div class="lp-frame-chip" onclick="selectFrame('examples')">
+      <svg width="10" height="10" viewBox="0 0 16 16" fill="none" stroke="#D97706" stroke-width="1.5" style="flex-shrink:0"><rect x="2" y="2" width="5" height="5" rx="1"/><rect x="9" y="2" width="5" height="5" rx="1"/><rect x="2" y="9" width="5" height="5" rx="1"/><rect x="9" y="9" width="5" height="5" rx="1"/></svg>
+      <span style="font-size:12px;color:var(--text-1)">Examples</span>
+    </div>
+    <div class="layer-item layer-indent">
+      <svg width="9" height="9" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M3 8h10"/></svg>
+      <span style="font-size:11.5px">Modal</span>
+      <span style="font-size:9.5px;color:var(--text-3);margin-left:auto">auto</span>
+    </div>
+    <div class="layer-item layer-indent">
+      <svg width="9" height="9" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M3 8h10"/></svg>
+      <span style="font-size:11.5px">Card CTA</span>
+      <span style="font-size:9.5px;color:var(--text-3);margin-left:auto">auto</span>
+    </div>
+    <div class="layer-item layer-indent" style="color:var(--text-3)">
+      <svg width="9" height="9" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M8 3v10M3 8h10"/></svg>
+      <span style="font-size:11.5px">Add example</span>
+    </div>
+  </div>
+
+  <div class="lp-foot">
+    <div class="zoom-ctrl">
+      <button class="zoom-btn">−</button>
+      <span class="zoom-val">75%</span>
+      <button class="zoom-btn">+</button>
+    </div>
+    <div class="view-seg">
+      <button class="vs-btn active">Canvas</button>
+      <button class="vs-btn">Code</button>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════
+     CANVAS
+══════════════════════════════════════════ -->
+<div class="canvas-area">
+  <div class="canvas-world" id="canvasWorld">
+
+    <!-- SVG connector lines -->
+    <svg class="canvas-svg" viewBox="0 0 1100 780" preserveAspectRatio="none">
+      <!-- Component → Pairings -->
+      <path d="M 470 190 C 560 190 560 100 620 100" stroke="#007D79" stroke-width="1.5" fill="none" stroke-dasharray="5 3" opacity="0.7"/>
+      <circle cx="470" cy="190" r="3.5" fill="#007D79" opacity="0.7"/>
+      <circle cx="620" cy="100" r="3.5" fill="#007D79" opacity="0.7"/>
+      <!-- Component → Examples -->
+      <path d="M 240 390 C 240 450 240 460 240 470" stroke="#D97706" stroke-width="1.5" fill="none" stroke-dasharray="5 3" opacity="0.7"/>
+      <circle cx="240" cy="390" r="3.5" fill="#D97706" opacity="0.7"/>
+      <circle cx="240" cy="470" r="3.5" fill="#D97706" opacity="0.7"/>
+      <!-- Connector labels -->
+      <rect x="488" y="174" width="56" height="15" rx="3" fill="#E8E6E3"/>
+      <text x="516" y="184" font-size="9" font-family="Geist Mono,monospace" fill="#007D79" text-anchor="middle">pairings</text>
+      <rect x="205" y="423" width="56" height="15" rx="3" fill="#E8E6E3"/>
+      <text x="233" y="433" font-size="9" font-family="Geist Mono,monospace" fill="#D97706" text-anchor="middle">examples</text>
+    </svg>
+
+    <!-- ── COMPONENT FRAME ── -->
+    <div class="cf cf-component selected" id="frame-component" style="left:30px;top:40px;width:440px;height:350px" onclick="selectFrame('component')">
+      <div class="cf-label">
+        <div class="cf-label-icon">
+          <svg width="12" height="12" viewBox="0 0 16 16" fill="var(--purple)"><path d="M8 2l5 3v6l-5 3-5-3V5z"/></svg>
+        </div>
+        <span class="cf-label-text">Button</span>
+      </div>
+      <div class="frame-ready-badge">
+        <svg width="8" height="8" viewBox="0 0 16 16" fill="none" stroke="var(--text-2)" stroke-width="2.5"><path d="M3 8l4 4 6-6"/></svg>
+        Ready to document
+      </div>
+      <div class="cf-component-inner">
+        <!-- Selection handles -->
+        <div class="sel-handle sh-tl"></div>
+        <div class="sel-handle sh-tr"></div>
+        <div class="sel-handle sh-bl"></div>
+        <div class="sel-handle sh-br"></div>
+        <div class="sel-handle sh-tm"></div>
+        <div class="sel-handle sh-bm"></div>
+        <div class="sel-handle sh-ml"></div>
+        <div class="sel-handle sh-mr"></div>
+        <div class="frame-content">
+          <div class="fc-section">
+            <div class="fc-section-label">Variants</div>
+            <div class="fc-row">
+              <button class="btn btn-primary">Primary</button>
+              <button class="btn btn-secondary">Secondary</button>
+              <button class="btn btn-ghost">Ghost</button>
+              <button class="btn btn-destructive">Destructive</button>
+            </div>
+          </div>
+          <div class="fc-divider"></div>
+          <div class="fc-section">
+            <div class="fc-section-label">Sizes</div>
+            <div class="fc-row">
+              <div class="size-chip"><button class="btn-xs">XS</button><span class="sc-lbl">28px</span></div>
+              <div class="size-chip"><button class="btn-sm">SM</button><span class="sc-lbl">32px</span></div>
+              <div class="size-chip"><button class="btn-md">MD</button><span class="sc-lbl">36px</span></div>
+              <div class="size-chip"><button class="btn-lg">LG</button><span class="sc-lbl">44px</span></div>
+            </div>
+          </div>
+          <div class="fc-divider"></div>
+          <div class="fc-section">
+            <div class="fc-section-label">States</div>
+            <div class="fc-row">
+              <button class="state-normal">Normal</button>
+              <button class="state-hover">Hover</button>
+              <button class="state-disabled">Disabled</button>
+              <button class="state-loading"><span class="spinner"></span>Loading</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ── PAIRINGS FRAME ── -->
+    <div class="cf cf-pairings" id="frame-pairings" style="left:620px;top:40px;width:310px;height:380px" onclick="selectFrame('pairings')">
+      <div class="cf-label">
+        <div class="cf-label-icon">
+          <svg width="12" height="12" viewBox="0 0 16 16" fill="none" stroke="var(--teal)" stroke-width="1.5"><path d="M2 8h5M9 8h5M7 5l2 3-2 3"/></svg>
+        </div>
+        <span class="cf-label-text">Button / Pairings</span>
+      </div>
+      <div class="cf-pairings-inner">
+        <div class="frame-content">
+
+          <div class="pair-item">
+            <div class="pair-ctx">Modal footer</div>
+            <div class="pair-row">
+              <button class="btn btn-primary" style="font-size:10.5px;padding:4px 10px">Confirm</button>
+              <button class="btn btn-ghost" style="font-size:10.5px;padding:4px 10px">Cancel</button>
+            </div>
+            <div class="pair-intent">Primary carries commitment. Ghost offers exit without visual competition.</div>
+          </div>
+
+          <div class="pair-item">
+            <div class="pair-ctx">Danger confirm</div>
+            <div class="pair-row">
+              <button class="btn btn-destructive" style="font-size:10.5px;padding:4px 10px">Delete</button>
+              <button class="btn btn-ghost" style="font-size:10.5px;padding:4px 10px">Cancel</button>
+            </div>
+            <div class="pair-intent">Destructive never pairs with Primary — both dominant, creates conflict.</div>
+          </div>
+
+          <div class="pair-item">
+            <div class="pair-ctx">Form footer</div>
+            <div class="pair-row">
+              <button class="btn btn-primary" style="font-size:10.5px;padding:4px 10px">Submit</button>
+              <button class="btn btn-secondary" style="font-size:10.5px;padding:4px 10px">Save draft</button>
+            </div>
+            <div class="pair-intent">Secondary for reversible supporting action — earns medium weight.</div>
+          </div>
+
+          <button class="pair-add" style="margin-top:4px">
+            <svg width="11" height="11" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M8 3v10M3 8h10"/></svg>
+            Add pairing
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- ── EXAMPLES FRAME ── -->
+    <div class="cf cf-examples" id="frame-examples" style="left:30px;top:470px;width:580px;height:260px" onclick="selectFrame('examples')">
+      <div class="cf-label">
+        <div class="cf-label-icon">
+          <svg width="12" height="12" viewBox="0 0 16 16" fill="none" stroke="#D97706" stroke-width="1.5"><rect x="2" y="2" width="5" height="5" rx="1"/><rect x="9" y="2" width="5" height="5" rx="1"/><rect x="2" y="9" width="5" height="5" rx="1"/><rect x="9" y="9" width="5" height="5" rx="1"/></svg>
+        </div>
+        <span class="cf-label-text">Button / Examples</span>
+      </div>
+      <div class="cf-examples-inner">
+        <div class="frame-content" style="padding:12px 14px">
+
+          <!-- Auto-detected examples -->
+          <div class="ex-section-label">
+            <span class="ex-auto-label">Auto-connected from usage graph</span>
+            <span class="auto-badge">2 detected</span>
+          </div>
+          <div class="ex-row">
+            <div class="ex-card">
+              <div class="ex-card-label">Modal — delete confirm</div>
+              <div class="ex-modal">
+                <div class="ex-modal-title">Delete component?</div>
+                <div class="ex-modal-body">This action cannot be undone.</div>
+                <div class="ex-modal-footer">
+                  <button class="btn btn-ghost" style="font-size:9px;padding:3px 8px">Cancel</button>
+                  <button class="btn btn-destructive" style="font-size:9px;padding:3px 8px">Delete</button>
+                </div>
+              </div>
+            </div>
+            <div class="ex-card">
+              <div class="ex-card-label">Card — library CTA</div>
+              <div style="background:var(--white);border:0.5px solid var(--border);border-radius:6px;padding:9px">
+                <div class="ex-card-img">
+                  <svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="var(--border-strong)" stroke-width="1.5"><path d="M8 2l5 3v6l-5 3-5-3V5z"/></svg>
+                </div>
+                <div class="ex-card-title">Button</div>
+                <div class="ex-card-sub">Actions · v2.4.1</div>
+                <div class="ex-card-btns">
+                  <button class="btn btn-primary" style="font-size:9px;padding:3px 8px;flex:1;justify-content:center">Add to canvas</button>
+                  <button class="btn btn-ghost" style="font-size:9px;padding:3px 6px">
+                    <svg width="10" height="10" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M5 2H3a1 1 0 00-1 1v10a1 1 0 001 1h10a1 1 0 001-1v-2M9 2h5v5M14 2L8 8"/></svg>
+                  </button>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Manual examples -->
+          <div class="ex-section-label" style="margin-top:10px">
+            <span class="ex-manual-label">Draw your own example</span>
+          </div>
+          <div class="ex-manual-area">
+            <button class="ex-add-btn">
+              <svg width="12" height="12" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M8 3v10M3 8h10"/></svg>
+              Draw a frame on canvas and connect it here
+            </button>
+          </div>
+
+        </div>
+      </div>
+    </div>
+
+  </div><!-- canvas-world -->
+
+  <!-- Mark as ready -->
+  <div class="mark-ready-wrap">
+    <button class="mark-ready-btn" id="markReadyBtn">
+      <svg width="13" height="13" viewBox="0 0 16 16" fill="none" stroke="white" stroke-width="2"><path d="M3 8l4 4 6-6"/></svg>
+      Mark as ready
+    </button>
+  </div>
+
+</div><!-- canvas-area -->
+
+<!-- ══════════════════════════════════════
+     RIGHT CAPTURE PANEL
+══════════════════════════════════════════ -->
+<div class="right-panel">
+  <div class="rp-head">
+    <div class="rp-title">
+      Document
+      <span class="rp-comp-chip" id="rp-chip">Button</span>
+    </div>
+    <div class="rp-progress">
+      <div class="pd pd-done"></div>
+      <div class="pd pd-active"></div>
+      <div class="pd pd-empty"></div>
+    </div>
+  </div>
+
+  <div class="rp-toggle-bar">
+    <div class="panel-toggle" id="panelToggle">
+      <button class="pt-btn active" onclick="setPanelMode('human',this)">Human</button>
+      <button class="pt-btn" onclick="setPanelMode('source',this)">Source</button>
+    </div>
+  </div>
+
+  <!-- Context strip — shows what frame is selected -->
+  <div class="rp-context" id="rpContext">
+    <div class="rp-ctx-icon" id="rpCtxIcon">
+      <svg width="13" height="13" viewBox="0 0 16 16" fill="var(--purple)"><path d="M8 2l5 3v6l-5 3-5-3V5z"/></svg>
+    </div>
+    <span class="rp-ctx-label" id="rpCtxLabel">Component frame selected</span>
+    <span class="rp-ctx-sub" id="rpCtxSub">capturing intent</span>
+  </div>
+
+  <!-- HUMAN VIEW -->
+  <div class="panel-body" id="panel-human">
+
+    <!-- Section 1: Inferred -->
+    <div class="ph-section">
+      <div class="inferred-block">
+        <div class="inf-label">
+          <svg width="10" height="10" viewBox="0 0 16 16" fill="var(--accent)"><path d="M8 2l1.5 4.5H14l-3.5 2.5 1.5 4.5L8 11 4 13.5l1.5-4.5L2 6.5h4.5z"/></svg>
+          Auto-detected from canvas
+        </div>
+        <div class="inf-chips" id="infChips">
+          <span class="inf-chip inf-chip-accent">primary</span>
+          <span class="inf-chip inf-chip-accent">secondary</span>
+          <span class="inf-chip inf-chip-accent">ghost</span>
+          <span class="inf-chip inf-chip-accent">destructive</span>
+          <span class="inf-chip">xs · sm · md · lg</span>
+          <span class="inf-chip">color-action-primary</span>
+          <span class="inf-chip">spacing-inset-md</span>
+          <span class="inf-chip">radius-md</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Section 2: Questions (component frame) -->
+    <div id="section-component-qs">
+
+      <!-- Q1 answered -->
+      <div class="ph-section">
+        <div class="q-num">Intent · 1 of 3</div>
+        <div class="q-label">What is this for?</div>
+        <div class="q-answered">
+          <svg class="q-check" width="13" height="13" viewBox="0 0 16 16" fill="none" stroke="var(--green)" stroke-width="2"><path d="M3 8l4 4 6-6"/></svg>
+          Triggers a discrete action — form submission, confirmation, or state change. Never use for navigation.
+        </div>
+      </div>
+
+      <!-- Q2 active -->
+      <div class="ph-section">
+        <div class="q-num">Intent · 2 of 3</div>
+        <div class="q-label">When should it never be used?</div>
+        <div class="q-sub">Think about misuse patterns you've already seen in the product.</div>
+        <textarea class="q-input" rows="3" placeholder="e.g. not for navigating between pages, not when stacking 3+ variants, not inline in body text..."></textarea>
+        <div class="q-hint">Plain language — structure is extracted automatically.</div>
+      </div>
+
+      <!-- Q3 locked -->
+      <div class="ph-section">
+        <div class="q-num">Intent · 3 of 3</div>
+        <div class="q-label">Any non-obvious decisions?</div>
+        <div class="q-sub">Sizes, tradeoffs, anything future-you should know.</div>
+        <textarea class="q-input" rows="3" placeholder="e.g. sizes, tradeoffs, anything future-you should know..."></textarea>
+      </div>
+
+      <div class="ph-section">
+        <button class="add-intent-btn">
+          <svg width="12" height="12" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M8 3v10M3 8h10"/></svg>
+          Add custom intent rule
+        </button>
+      </div>
+
+    </div>
+
+    <!-- Pairing intent section (shown when pairings frame selected) -->
+    <div id="section-pairings-qs" style="display:none">
+      <div class="ph-section">
+        <div class="q-num">Pairing intent</div>
+        <div class="q-label">What's the intent of each pairing?</div>
+        <div class="q-sub">Describe why each combination exists and what it communicates to the user.</div>
+      </div>
+
+      <div class="ph-section">
+        <div class="pair-intent-block">
+          <div class="pair-ctx-chip">
+            <svg width="10" height="10" viewBox="0 0 16 16" fill="none" stroke="var(--teal)" stroke-width="1.5"><path d="M2 8h5M9 8h5M7 5l2 3-2 3"/></svg>
+            Modal footer
+          </div>
+          <textarea class="pair-intent-input" rows="2" placeholder="Why does Primary + Ghost work here?">Primary carries the commitment. Ghost offers an exit without visual competition — cancel should never feel as weighty as confirm.</textarea>
+          <div class="pair-intent-hint">This becomes the pairing rule in button.mdx</div>
+        </div>
+      </div>
+
+      <div class="ph-section">
+        <div class="pair-intent-block">
+          <div class="pair-ctx-chip">
+            <svg width="10" height="10" viewBox="0 0 16 16" fill="none" stroke="var(--teal)" stroke-width="1.5"><path d="M2 8h5M9 8h5M7 5l2 3-2 3"/></svg>
+            Danger confirm
+          </div>
+          <textarea class="pair-intent-input" rows="2" placeholder="Why does Destructive + Ghost work here?">Destructive never pairs with Primary — both carry dominant visual weight which creates conflict and erodes the user's sense of which action is safe.</textarea>
+          <div class="pair-intent-hint">This becomes the pairing rule in button.mdx</div>
+        </div>
+      </div>
+
+      <div class="ph-section">
+        <div class="pair-intent-block">
+          <div class="pair-ctx-chip">
+            <svg width="10" height="10" viewBox="0 0 16 16" fill="none" stroke="var(--teal)" stroke-width="1.5"><path d="M2 8h5M9 8h5M7 5l2 3-2 3"/></svg>
+            Form footer
+          </div>
+          <textarea class="pair-intent-input" rows="2" placeholder="Why Primary + Secondary?"></textarea>
+          <div class="pair-intent-hint">This becomes the pairing rule in button.mdx</div>
+        </div>
+      </div>
+
+      <div class="ph-section">
+        <button class="add-intent-btn">
+          <svg width="12" height="12" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M8 3v10M3 8h10"/></svg>
+          Add another pairing
+        </button>
+      </div>
+    </div>
+
+    <!-- Examples section (shown when examples frame selected) -->
+    <div id="section-examples-qs" style="display:none">
+      <div class="ph-section">
+        <div class="q-num">Example intent</div>
+        <div class="q-label">Why these examples?</div>
+        <div class="q-sub">Describe what each example demonstrates about Button's usage in context.</div>
+      </div>
+
+      <div class="ph-section">
+        <div class="pair-intent-block">
+          <div class="pair-ctx-chip">
+            <svg width="10" height="10" viewBox="0 0 16 16" fill="none" stroke="var(--amber)" stroke-width="1.5"><rect x="2" y="2" width="5" height="5" rx="1"/><rect x="9" y="2" width="5" height="5" rx="1"/></svg>
+            Modal · auto-connected
+          </div>
+          <textarea class="pair-intent-input" rows="2" placeholder="What does this example show?">Shows the Destructive + Ghost pairing in a real modal context. The stakes are high — delete is irreversible. The pairing makes cancel feel safe without competing.</textarea>
+          <div class="pair-intent-hint">Auto-connected from 84 usages in Modal component</div>
+        </div>
+      </div>
+
+      <div class="ph-section">
+        <div class="pair-intent-block">
+          <div class="pair-ctx-chip">
+            <svg width="10" height="10" viewBox="0 0 16 16" fill="none" stroke="var(--amber)" stroke-width="1.5"><rect x="2" y="2" width="5" height="5" rx="1"/><rect x="9" y="2" width="5" height="5" rx="1"/></svg>
+            Card CTA · auto-connected
+          </div>
+          <textarea class="pair-intent-input" rows="2" placeholder="What does this example show?">Primary CTA in a card — 'Add to canvas' is the single dominant action. Ghost bookmark sits alongside without competing.</textarea>
+          <div class="pair-intent-hint">Auto-connected from 51 usages in Card component</div>
+        </div>
+      </div>
+
+      <div class="ph-section">
+        <button class="add-intent-btn">
+          <svg width="12" height="12" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M8 3v10M3 8h10"/></svg>
+          Draw and connect another example
+        </button>
+      </div>
+    </div>
+
+  </div><!-- panel-body human -->
+
+  <!-- SOURCE VIEW -->
+  <div class="panel-body" id="panel-source" style="display:none;flex-direction:column">
+    <div class="source-note">Generating live from canvas frames + your intent. Saves to button.mdx on publish.</div>
+    <div class="code-block">
+<span class="cl"><span class="cc">---</span></span>
+<span class="cl"><span class="ck">component</span><span class="cp">:      </span><span class="cs">Button</span></span>
+<span class="cl"><span class="ck">status</span><span class="cp">:        </span><span class="cs">draft</span></span>
+<span class="cl"><span class="ck">ai-confidence</span><span class="cp">: </span><span class="cs">partial</span></span>
+<span class="cl"> </span>
+<span class="cl"><span class="ck">intent</span><span class="cp">: </span><span class="cs">"Triggers discrete action — form submission,</span></span>
+<span class="cl"><span class="cs">        confirmation, or state change. Never navigation."</span></span>
+<span class="cl"> </span>
+<span class="cl"><span class="ck">never-use-for</span><span class="cp">:</span></span>
+<span class="cl"><span class="cp">  </span><span class="cv">- </span><span class="cursor-blink"></span></span>
+<span class="cl"> </span>
+<span class="cl"><span class="cc"># Auto-detected from canvas</span></span>
+<span class="cl"><span class="ck">variants</span><span class="cp">: </span><span class="cv">[primary, secondary, ghost, destructive]</span></span>
+<span class="cl"><span class="ck">sizes</span><span class="cp">:    </span><span class="cv">[xs, sm, md, lg]</span></span>
+<span class="cl"><span class="ck">tokens</span><span class="cp">:   </span><span class="cv">[color-action-primary, spacing-inset-md, radius-md]</span></span>
+<span class="cl"> </span>
+<span class="cl"><span class="cc"># From pairings frame</span></span>
+<span class="cl"><span class="ck">pairings</span><span class="cp">:</span></span>
+<span class="cl"><span class="cp">  </span><span class="cv">- context</span><span class="cp">: </span><span class="cs">"Modal footer"</span></span>
+<span class="cl"><span class="cp">    </span><span class="cv">combination</span><span class="cp">: </span><span class="cs">primary + ghost</span></span>
+<span class="cl"><span class="cp">    </span><span class="cv">intent</span><span class="cp">:      </span><span class="cs">"Primary carries commitment. Ghost offers</span></span>
+<span class="cl"><span class="cs">                  exit without visual competition."</span></span>
+<span class="cl"><span class="cp">  </span><span class="cv">- context</span><span class="cp">: </span><span class="cs">"Danger confirm"</span></span>
+<span class="cl"><span class="cp">    </span><span class="cv">combination</span><span class="cp">: </span><span class="cs">destructive + ghost</span></span>
+<span class="cl"><span class="cp">    </span><span class="cv">intent</span><span class="cp">:      </span><span class="cs">"Destructive never pairs with Primary —</span></span>
+<span class="cl"><span class="cs">                  both dominant, creates conflict."</span></span>
+<span class="cl"><span class="cp">  </span><span class="cv">- context</span><span class="cp">: </span><span class="cs">"Form footer"</span></span>
+<span class="cl"><span class="cp">    </span><span class="cv">combination</span><span class="cp">: </span><span class="cs">primary + secondary</span></span>
+<span class="cl"><span class="cp">    </span><span class="cv">intent</span><span class="cp">:      </span><span class="cv cursor-blink"></span></span>
+<span class="cl"> </span>
+<span class="cl"><span class="cc"># From examples frame (auto-connected)</span></span>
+<span class="cl"><span class="ck">examples</span><span class="cp">:</span></span>
+<span class="cl"><span class="cp">  </span><span class="cv">- context</span><span class="cp">:   </span><span class="cs">"Modal"</span></span>
+<span class="cl"><span class="cp">    </span><span class="cv">component</span><span class="cp">: </span><span class="cs">Modal</span></span>
+<span class="cl"><span class="cp">    </span><span class="cv">usages</span><span class="cp">:    </span><span class="cv">84</span></span>
+<span class="cl"><span class="cp">  </span><span class="cv">- context</span><span class="cp">:   </span><span class="cs">"Card CTA"</span></span>
+<span class="cl"><span class="cp">    </span><span class="cv">component</span><span class="cp">: </span><span class="cs">Card</span></span>
+<span class="cl"><span class="cp">    </span><span class="cv">usages</span><span class="cp">:    </span><span class="cv">51</span></span>
+<span class="cl"><span class="cc">---</span></span>
+    </div>
+  </div>
+
+  <div class="panel-footer">
+    <button class="save-btn">
+      <svg width="13" height="13" viewBox="0 0 16 16" fill="none" stroke="white" stroke-width="2"><path d="M3 8l4 4 6-6"/></svg>
+      Save to source
+    </button>
+    <button class="skip-btn">Skip</button>
+  </div>
+</div>
+
+<script>
+  let currentFrame = 'component';
+
+  function selectFrame(frame) {
+    currentFrame = frame;
+
+    // Update canvas frame selection
+    document.querySelectorAll('.cf').forEach(f => {
+      f.classList.remove('selected');
+      // Remove handles
+      f.querySelectorAll('.sel-handle').forEach(h => h.remove());
+    });
+
+    const selectedEl = document.getElementById('frame-' + frame);
+    if (selectedEl) {
+      selectedEl.classList.add('selected');
+      // Add handles
+      const inner = selectedEl.querySelector('[class$="-inner"]');
+      if (inner) {
+        ['sh-tl','sh-tr','sh-bl','sh-br','sh-tm','sh-bm','sh-ml','sh-mr'].forEach(cls => {
+          const h = document.createElement('div');
+          h.className = 'sel-handle ' + cls;
+          inner.appendChild(h);
+        });
+      }
+    }
+
+    // Update left panel selection
+    document.querySelectorAll('.lp-frame-chip').forEach(c => c.classList.remove('sel'));
+    const chips = document.querySelectorAll('.lp-frame-chip');
+    const frameMap = { component: 0, pairings: 1, examples: 2 };
+    if (chips[frameMap[frame]]) chips[frameMap[frame]].classList.add('sel');
+
+    // Update right panel context
+    const ctxConfig = {
+      component: {
+        icon: `<svg width="13" height="13" viewBox="0 0 16 16" fill="var(--purple)"><path d="M8 2l5 3v6l-5 3-5-3V5z"/></svg>`,
+        label: 'Component frame selected',
+        sub: 'capturing intent',
+        chip: 'Button'
+      },
+      pairings: {
+        icon: `<svg width="13" height="13" viewBox="0 0 16 16" fill="none" stroke="var(--teal)" stroke-width="1.5"><path d="M2 8h5M9 8h5M7 5l2 3-2 3"/></svg>`,
+        label: 'Pairings frame selected',
+        sub: 'add pairing intent',
+        chip: 'Pairings'
+      },
+      examples: {
+        icon: `<svg width="13" height="13" viewBox="0 0 16 16" fill="none" stroke="#D97706" stroke-width="1.5"><rect x="2" y="2" width="5" height="5" rx="1"/><rect x="9" y="2" width="5" height="5" rx="1"/><rect x="2" y="9" width="5" height="5" rx="1"/><rect x="9" y="9" width="5" height="5" rx="1"/></svg>`,
+        label: 'Examples frame selected',
+        sub: 'add example intent',
+        chip: 'Examples'
+      }
+    };
+
+    const cfg = ctxConfig[frame];
+    document.getElementById('rpCtxIcon').innerHTML = cfg.icon;
+    document.getElementById('rpCtxLabel').textContent = cfg.label;
+    document.getElementById('rpCtxSub').textContent = cfg.sub;
+    document.getElementById('rp-chip').textContent = cfg.chip;
+
+    // Show/hide question sections
+    document.getElementById('section-component-qs').style.display = frame === 'component' ? 'block' : 'none';
+    document.getElementById('section-pairings-qs').style.display = frame === 'pairings' ? 'block' : 'none';
+    document.getElementById('section-examples-qs').style.display = frame === 'examples' ? 'block' : 'none';
+
+    // Update inferred chips
+    const chips2 = document.getElementById('infChips');
+    if (frame === 'pairings') {
+      chips2.innerHTML = `
+        <span class="inf-chip" style="background:var(--teal-light);border-color:var(--teal);color:var(--teal)">3 pairings drawn</span>
+        <span class="inf-chip">modal footer</span>
+        <span class="inf-chip">danger confirm</span>
+        <span class="inf-chip">form footer</span>
+      `;
+    } else if (frame === 'examples') {
+      chips2.innerHTML = `
+        <span class="inf-chip inf-chip-accent">2 auto-connected</span>
+        <span class="inf-chip">Modal · 84 uses</span>
+        <span class="inf-chip">Card · 51 uses</span>
+        <span class="inf-chip" style="border-style:dashed">+ manual</span>
+      `;
+    } else {
+      chips2.innerHTML = `
+        <span class="inf-chip inf-chip-accent">primary</span>
+        <span class="inf-chip inf-chip-accent">secondary</span>
+        <span class="inf-chip inf-chip-accent">ghost</span>
+        <span class="inf-chip inf-chip-accent">destructive</span>
+        <span class="inf-chip">xs · sm · md · lg</span>
+        <span class="inf-chip">color-action-primary</span>
+        <span class="inf-chip">spacing-inset-md</span>
+        <span class="inf-chip">radius-md</span>
+      `;
+    }
+  }
+
+  function setPanelMode(mode, btn) {
+    document.querySelectorAll('#panelToggle .pt-btn').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+    const human = document.getElementById('panel-human');
+    const source = document.getElementById('panel-source');
+    if (mode === 'human') {
+      human.style.display = 'flex';
+      source.style.display = 'none';
+    } else {
+      human.style.display = 'none';
+      source.style.display = 'flex';
+    }
+  }
+
+  // Canvas click — deselect
+  document.querySelector('.canvas-area').addEventListener('click', function(e) {
+    if (e.target === this || e.target.classList.contains('canvas-world') || e.target.classList.contains('canvas-svg')) {
+      document.querySelectorAll('.cf').forEach(f => {
+        f.classList.remove('selected');
+        f.querySelectorAll('.sel-handle').forEach(h => h.remove());
+      });
+      document.querySelectorAll('.lp-frame-chip').forEach(c => c.classList.remove('sel'));
+    }
+  });
+
+  // Initial state
+  selectFrame('component');
+</script>
+</body>
+</html>

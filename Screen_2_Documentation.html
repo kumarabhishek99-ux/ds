@@ -1,0 +1,1806 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Design System — Button</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@300;400;500&family=Geist+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+:root {
+  --white: #FFFFFF;
+  --surface: #FAFAFA;
+  --surface-2: #F4F4F3;
+  --border: #E8E8E7;
+  --border-strong: #D1D1CF;
+  --text-1: #1A1A18;
+  --text-2: #6B6B69;
+  --text-3: #9B9B99;
+  --accent: #0F62FE;
+  --accent-bg: #EFF4FF;
+  --accent-border: #C7D9FF;
+  --green: #198038;
+  --green-bg: #DEFBE6;
+  --amber: #8A6300;
+  --amber-bg: #FFF3D0;
+  --red: #A2191F;
+  --red-bg: #FFF1F1;
+  --red-border: #FECDCE;
+  --font: 'Geist', -apple-system, sans-serif;
+  --mono: 'Geist Mono', monospace;
+  --topbar-h: 48px;
+  --sidebar-w: 220px;
+  --radius-sm: 4px;
+  --radius-md: 6px;
+  --radius-lg: 10px;
+}
+
+html { height: 100%; }
+body {
+  height: 100%; font-family: var(--font);
+  background: var(--white); color: var(--text-1);
+  -webkit-font-smoothing: antialiased;
+  font-size: 14px; line-height: 1.5;
+  overflow: hidden;
+}
+
+/* ── SCROLLBAR — thin, minimal, always works ── */
+.main,
+.sb-body,
+.code-content {
+  scrollbar-width: thin;
+  scrollbar-color: transparent transparent;
+  transition: scrollbar-color 0.2s;
+}
+.main:hover,
+.sb-body:hover,
+.code-content:hover {
+  scrollbar-color: rgba(0,0,0,0.15) transparent;
+}
+
+/* Webkit — Chrome, Safari, Edge */
+.main::-webkit-scrollbar,
+.sb-body::-webkit-scrollbar,
+.code-content::-webkit-scrollbar {
+  width: 2px;
+  height: 2px;
+}
+.main::-webkit-scrollbar-track,
+.sb-body::-webkit-scrollbar-track,
+.code-content::-webkit-scrollbar-track {
+  background: transparent;
+  margin: 4px;
+}
+.main::-webkit-scrollbar-thumb,
+.sb-body::-webkit-scrollbar-thumb,
+.code-content::-webkit-scrollbar-thumb {
+  background: transparent;
+  border-radius: 99px;
+}
+.main:hover::-webkit-scrollbar-thumb,
+.sb-body:hover::-webkit-scrollbar-thumb,
+.code-content:hover::-webkit-scrollbar-thumb {
+  background: rgba(0,0,0,0.15);
+}
+.main::-webkit-scrollbar-thumb:hover,
+.sb-body::-webkit-scrollbar-thumb:hover,
+.code-content::-webkit-scrollbar-thumb:hover {
+  background: rgba(0,0,0,0.28);
+}
+.main::-webkit-scrollbar-corner,
+.sb-body::-webkit-scrollbar-corner,
+.code-content::-webkit-scrollbar-corner {
+  background: transparent;
+}
+
+/* ── TOPBAR ── */
+.topbar {
+  height: var(--topbar-h);
+  border-bottom: 0.5px solid var(--border);
+  display: flex; align-items: center;
+  padding: 0 16px;
+  background: var(--white);
+  position: fixed; top: 0; left: 0; right: 0;
+  z-index: 100;
+}
+.tb-left { display: flex; align-items: center; gap: 0; flex-shrink: 0; }
+.tb-center {
+  position: absolute; left: 50%; transform: translateX(-50%);
+  display: flex; align-items: center; gap: 4px;
+  font-size: 13px; color: var(--text-2);
+}
+.tb-center a { color: var(--text-2); text-decoration: none; display: flex; align-items: center; gap: 3px; }
+.tb-center a:hover { color: var(--text-1); }
+.tb-center .bc-cur { color: var(--text-1); font-weight: 500; }
+.tb-center .bc-sep { color: var(--text-3); margin: 0 1px; }
+.tb-right { display: flex; align-items: center; gap: 6px; margin-left: auto; }
+
+.logo {
+  display: flex; align-items: center; gap: 7px;
+  font-size: 13.5px; font-weight: 500;
+  color: var(--text-1); letter-spacing: -0.2px;
+  padding-right: 16px;
+  border-right: 0.5px solid var(--border);
+  margin-right: 8px;
+  text-decoration: none; flex-shrink: 0;
+}
+.logo-mark {
+  width: 22px; height: 22px;
+  background: var(--text-1); border-radius: 5px;
+  display: flex; align-items: center; justify-content: center;
+}
+
+.bc-sep { color: var(--text-3); margin: 0 1px; }
+
+.nav-pills { display: flex; gap: 2px; }
+.nav-pill {
+  font-size: 12.5px; color: var(--text-2);
+  padding: 5px 11px; border-radius: var(--radius-md);
+  cursor: pointer; border: none; background: none;
+  font-family: var(--font); transition: all 0.1s;
+  text-decoration: none; display: inline-block;
+}
+.nav-pill:hover { background: var(--surface); color: var(--text-1); }
+.nav-pill.active { background: var(--surface-2); color: var(--text-1); font-weight: 500; border: none; }
+
+.icon-btn {
+  width: 32px; height: 32px; border: none;
+  background: none; border-radius: var(--radius-md);
+  cursor: pointer; display: flex; align-items: center; justify-content: center;
+  color: var(--text-2); transition: all 0.1s;
+}
+.icon-btn:hover { background: var(--surface); color: var(--text-1); }
+
+.avatar {
+  width: 28px; height: 28px; border-radius: 50%;
+  background: var(--text-1);
+  display: flex; align-items: center; justify-content: center;
+  font-size: 10.5px; font-weight: 500; color: white;
+  cursor: pointer; flex-shrink: 0;
+}
+
+/* ── LAYOUT ── */
+.layout { display: flex; height: 100vh; padding-top: var(--topbar-h); }
+
+/* ── SIDEBAR ── */
+.sidebar {
+  width: var(--sidebar-w);
+  border-right: 0.5px solid var(--border);
+  background: var(--white); flex-shrink: 0;
+  position: fixed; top: var(--topbar-h); bottom: 0; left: 0;
+  display: flex; flex-direction: column; overflow: hidden;
+}
+.sb-search {
+  padding: 12px 12px 10px;
+  border-bottom: 0.5px solid var(--border); flex-shrink: 0;
+}
+.sb-search-box {
+  width: 100%; height: 30px;
+  background: var(--surface); border: 0.5px solid var(--border);
+  border-radius: var(--radius-md);
+  display: flex; align-items: center; gap: 7px; padding: 0 10px;
+}
+.sb-search-text { font-size: 12px; color: var(--text-3); }
+
+.sb-body { flex: 1; overflow-y: auto; padding: 4px 0 4px; scrollbar-gutter: stable; }
+
+.sb-group-label {
+  font-size: 10.5px; font-weight: 600; color: var(--text-2);
+  text-transform: uppercase; letter-spacing: 0.6px;
+  padding: 0; margin-bottom: 0;
+  text-align: left;
+}
+/* Items nested inside accordion body get left-aligned padding */
+.sb-acc-body .sb-item {
+  display: flex; align-items: center; gap: 8px;
+  padding: 5px 8px; border-radius: var(--radius-md);
+  cursor: pointer; font-size: 13px; color: var(--text-2);
+  transition: all 0.1s; margin: 1px 0; text-decoration: none;
+}
+.sb-item {
+  display: flex; align-items: center; gap: 8px;
+  padding: 5px 8px; border-radius: var(--radius-md);
+  cursor: pointer; font-size: 13px; color: var(--text-2);
+  transition: all 0.1s; margin: 1px 0; text-decoration: none;
+}
+.sb-item:hover { background: var(--surface); color: var(--text-1); }
+.sb-item.active { background: var(--accent-bg); color: var(--accent); }
+.sb-item.active .sb-ico { color: var(--accent); }
+.sb-ico { color: var(--text-3); flex-shrink: 0; display: flex; }
+.sb-name { flex: 1; }
+.s-dot { width: 6px; height: 6px; border-radius: 50%; flex-shrink: 0; margin-left: auto; }
+.s-stable { background: var(--green); }
+.s-evolving { background: #F1A000; }
+.s-contested { background: var(--red); }
+.s-none { background: var(--border-strong); }
+.sb-divider { height: 0.5px; background: var(--border); margin: 4px 10px; }
+
+.sb-legend {
+  padding: 12px 16px 14px;
+  border-top: 0.5px solid var(--border); flex-shrink: 0;
+}
+.sb-legend-title {
+  font-size: 10px; font-weight: 500; color: var(--text-3);
+  text-transform: uppercase; letter-spacing: 0.6px; margin-bottom: 8px;
+}
+.legend-item { display: flex; align-items: center; gap: 7px; font-size: 11.5px; color: var(--text-2); margin-bottom: 5px; }
+
+/* ── MAIN ── */
+.main {
+  flex: 1; margin-left: var(--sidebar-w); overflow-y: auto; background: var(--surface); min-height: calc(100vh - var(--topbar-h));
+  overflow-y: auto; background: var(--surface);
+  min-height: calc(100vh - var(--topbar-h));
+}
+.main-inner { max-width: 1040px; margin: 0 auto; padding: 0; display: flex; align-items: flex-start; gap: 0; }
+
+/* ── MODE TOGGLE ── */
+.mode-toggle {
+  display: inline-flex; align-items: center;
+  background: var(--surface-2); border: none;
+  border-radius: 8px; padding: 3px; gap: 2px;
+}
+.mt-btn {
+  font-size: 12px; font-weight: 400; padding: 5px 16px;
+  border-radius: 6px; border: none; background: none;
+  color: var(--text-3); cursor: pointer; font-family: var(--font);
+  transition: all 0.12s;
+}
+.mt-btn.active { background: var(--white); color: var(--text-1); font-weight: 500; box-shadow: 0 1px 3px rgba(0,0,0,0.08), 0 0 0 0.5px var(--border); }
+
+/* ── COMP HEADER ── */
+.comp-header { display: flex; align-items: flex-start; justify-content: space-between; margin-bottom: 0; gap: 16px; }
+.comp-title { font-size: 26px; font-weight: 500; color: var(--text-1); letter-spacing: -0.6px; line-height: 1.2; margin-bottom: 16px; }
+.comp-badges { display: flex; align-items: center; gap: 6px; flex-shrink: 0; margin-top: 4px; }
+
+.badge {
+  display: inline-flex; align-items: center; gap: 5px;
+  font-size: 11.5px; font-weight: 500;
+  padding: 4px 10px; border-radius: 20px; white-space: nowrap;
+}
+.badge-stable { background: var(--green-bg); color: var(--green); }
+.badge-version { background: var(--surface-2); color: var(--text-2); border: 0.5px solid var(--border); }
+
+.comp-intent {
+  font-size: 15.5px; color: var(--text-1);
+  line-height: 1.65; max-width: 540px;
+  margin-bottom: 24px; font-weight: 400;
+}
+
+/* ── PREVIEW SECTION ── */
+.preview-section {
+  background: var(--white);
+  border: 0.5px solid var(--border);
+  border-radius: var(--radius-lg);
+  overflow: hidden; margin-bottom: 36px;
+  box-shadow: 0 1px 4px rgba(0,0,0,0.04);
+}
+
+.preview-tabs {
+  display: flex; border-bottom: 0.5px solid var(--border);
+  padding: 0 20px; gap: 0; background: var(--surface);
+}
+.preview-tab {
+  font-size: 12.5px; color: var(--text-2);
+  padding: 11px 14px; cursor: pointer;
+  border-bottom: 1.5px solid transparent;
+  margin-bottom: -0.5px; transition: all 0.1s;
+  font-weight: 400; letter-spacing: -0.1px;
+}
+.preview-tab:hover { color: var(--text-2); }
+.preview-tab.active { color: var(--text-1); border-bottom-color: var(--text-1); font-weight: 500; }
+
+.preview-canvas {
+  padding: 0;
+  display: flex; flex-direction: column; gap: 0;
+}
+
+.pairing-row {
+  display: flex; flex-direction: column; gap: 10px;
+  padding: 20px 24px;
+  border-bottom: 0.5px solid var(--border);
+}
+.pairing-row:last-child { border-bottom: none; }
+
+.pairing-label-row { display: flex; align-items: baseline; gap: 12px; margin-bottom: 2px; }
+.pairing-context {
+  font-size: 10.5px; font-weight: 600; color: var(--text-3);
+  text-transform: uppercase; letter-spacing: 0.7px;
+  width: 120px; flex-shrink: 0;
+}
+.pairing-rule { font-size: 12px; color: var(--text-2); flex: 1; font-style: italic; line-height: 1.5; }
+
+.pairing-buttons { display: flex; align-items: center; gap: 8px; padding-left: 132px; flex-wrap: wrap; }
+
+/* ACTUAL BUTTONS */
+.btn {
+  display: inline-flex; align-items: center; gap: 6px;
+  border-radius: var(--radius-md); font-size: 13px; font-weight: 500;
+  cursor: pointer; border: none; font-family: var(--font);
+  transition: all 0.12s; padding: 7px 15px; white-space: nowrap;
+}
+.btn-primary { background: var(--text-1); color: white; }
+.btn-primary:hover { opacity: 0.85; }
+.btn-secondary { background: var(--surface-2); color: var(--text-1); }
+.btn-secondary:hover { background: #EAEAE9; }
+.btn-ghost { background: none; color: var(--text-2); padding: 7px 14px; border: none; }
+.btn-ghost:hover { color: var(--text-1); background: var(--surface-2); }
+.btn-destructive { background: var(--red-bg); color: var(--red); border: 0.5px solid var(--red-border); }
+.btn-destructive:hover { background: #FEDDDD; }
+
+.pairing-sep { width: 0.5px; height: 20px; background: var(--border); margin: 0 2px; }
+
+/* VARIANT GRID — all four */
+.variant-grid {
+  display: flex; flex-direction: column; gap: 0;
+}
+.variant-card {
+  display: flex; align-items: center; gap: 20px;
+  padding: 18px 24px;
+  border-bottom: 0.5px solid var(--border);
+}
+.variant-card:last-child { border-bottom: none; }
+.variant-card-preview { width: 120px; flex-shrink: 0; display: flex; }
+.variant-card-info { flex: 1; display: flex; flex-direction: column; gap: 4px; }
+
+/* ── SIDEBAR ACCORDION ── */
+.sb-acc { border: none; padding: 0; margin-bottom: 2px; }
+.sb-acc-trigger {
+  display: flex; align-items: center; justify-content: space-between;
+  padding: 7px 10px 6px; cursor: pointer;
+  border: none; background: none; width: 100%;
+  font-family: var(--font);
+  margin-top: 2px;
+}
+.sb-acc-trigger:hover .sb-group-label { color: var(--text-2); }
+.sb-acc-chevron {
+  color: var(--text-3); transition: transform 0.18s ease;
+  flex-shrink: 0; display: flex;
+}
+.sb-acc-trigger[aria-expanded="false"] .sb-acc-chevron { transform: rotate(-90deg); }
+.sb-acc-body {
+  overflow: hidden;
+  transition: max-height 0.22s ease, opacity 0.15s ease;
+  max-height: 400px; opacity: 1;
+  padding: 0 4px 6px 14px; /* left indent = nesting depth */
+}
+.sb-acc-body.collapsed { max-height: 0; opacity: 0; padding-bottom: 0; }
+
+/* ── LEGEND ACCORDION ── */
+.sb-legend { padding: 0; border-top: 0.5px solid var(--border); flex-shrink: 0; }
+.sb-legend-trigger {
+  display: flex; align-items: center; justify-content: space-between;
+  padding: 9px 10px; cursor: pointer;
+  border: none; background: none; width: 100%;
+  font-family: var(--font); text-align: left;
+}
+.sb-legend-trigger:hover .sb-legend-title { color: var(--text-2); }
+.sb-legend-body {
+  overflow: hidden;
+  transition: max-height 0.22s ease, opacity 0.15s ease;
+  max-height: 200px; opacity: 1;
+  padding: 2px 10px 12px 10px;
+}
+.sb-legend-body.collapsed { max-height: 0; opacity: 0; padding-bottom: 0; }
+.legend-item {
+  display: flex; align-items: center; gap: 6px;
+  font-size: 11.5px; color: var(--text-2);
+  padding: 3px 0;
+  margin-left: 0;
+}
+.variant-name { font-size: 12px; font-weight: 500; color: var(--text-1); }
+.variant-desc { font-size: 12px; color: var(--text-2); line-height: 1.5; }
+.variant-weight {
+  font-size: 10px; color: var(--text-2);
+  background: var(--surface-2); padding: 2px 7px;
+  border-radius: var(--radius-sm); font-family: var(--mono);
+  border: 0.5px solid var(--border);
+}
+
+/* ── SECTIONS ── */
+.sec-label {
+  font-size: 10.5px; font-weight: 600; color: var(--text-2);
+  text-transform: uppercase; letter-spacing: 0.8px; margin-bottom: 16px;
+}
+.doc-list { display: flex; flex-direction: column; gap: 9px; margin-bottom: 6px; }
+.doc-item {
+  display: flex; align-items: baseline; gap: 10px;
+  font-size: 13.5px; color: var(--text-1); line-height: 1.55;
+}
+.di-marker { font-size: 11px; font-weight: 500; flex-shrink: 0; width: 14px; line-height: 1.7; }
+.di-do { color: var(--green); }
+.di-dont { color: var(--red); }
+
+.doc-hr { height: 0.5px; background: var(--border); margin: 40px 0; }
+
+/* ── PAIRINGS TABLE ── */
+.pairings-table { width: 100%; border-collapse: collapse; margin-bottom: 6px; }
+.pairings-table th {
+  font-size: 10.5px; font-weight: 600; color: var(--text-2);
+  text-transform: uppercase; letter-spacing: 0.6px;
+  padding: 0 12px 10px 0; text-align: left;
+  border-bottom: 0.5px solid var(--border);
+}
+.pairings-table td {
+  padding: 12px 12px 12px 0;
+  border-bottom: 0.5px solid var(--border);
+  font-size: 13px; color: var(--text-1);
+  vertical-align: top;
+}
+.pairings-table tr:last-child td { border-bottom: none; }
+.pt-context { color: var(--text-2); width: 140px; }
+.pt-combo { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+.pt-chip {
+  font-size: 11px; padding: 3px 9px; border-radius: 4px;
+  font-weight: 500; font-family: var(--mono);
+}
+.pt-primary { background: var(--text-1); color: white; }
+.pt-secondary { background: var(--surface-2); color: var(--text-1); border: 0.5px solid var(--border); }
+.pt-ghost { background: var(--white); color: var(--text-2); border: 0.5px dashed var(--border-strong); }
+.pt-destructive { background: var(--red-bg); color: var(--red); border: 0.5px solid var(--red-border); }
+.pt-plus { color: var(--text-3); font-size: 11px; }
+.pt-rule { font-size: 11.5px; color: var(--text-3); font-style: italic; }
+
+/* ── DECISION TRAIL ── */
+.dec-list { display: flex; flex-direction: column; }
+.dec-item { display: flex; gap: 20px; padding: 20px 0; border-bottom: 0.5px solid var(--border); }
+.dec-item:last-child { border-bottom: none; }
+.dec-left { width: 88px; flex-shrink: 0; display: flex; flex-direction: column; gap: 3px; padding-top: 1px; }
+.dec-date { font-size: 11px; font-family: var(--mono); color: var(--text-3); }
+.dec-author { font-size: 11px; color: var(--text-2); font-weight: 500; }
+.dec-right { flex: 1; }
+.dec-text { font-size: 13px; color: var(--text-1); line-height: 1.6; margin-bottom: 6px; }
+.dec-open { font-size: 12px; color: var(--amber); font-style: italic; display: flex; align-items: baseline; gap: 5px; }
+
+/* ── TOKEN PILLS ── */
+.token-row { display: flex; flex-wrap: wrap; gap: 6px; }
+.token-pill {
+  font-size: 11.5px; font-family: var(--mono);
+  background: var(--white); border: 0.5px solid var(--border-strong);
+  padding: 4px 10px; border-radius: var(--radius-sm);
+  color: var(--text-2); cursor: pointer; transition: all 0.1s;
+}
+.token-pill:hover { border-color: var(--accent); color: var(--accent); background: var(--accent-bg); }
+
+/* ── RELATED ── */
+.related-row { display: flex; gap: 8px; flex-wrap: wrap; }
+.rel-chip {
+  display: inline-flex; align-items: center; gap: 5px;
+  font-size: 12.5px; color: var(--text-2);
+  border: 0.5px solid var(--border-strong); padding: 5px 12px;
+  border-radius: var(--radius-md); cursor: pointer;
+  text-decoration: none; transition: all 0.1s;
+}
+.rel-chip:hover { border-color: var(--text-1); color: var(--text-1); background: var(--surface); }
+
+/* ── SOURCE VIEW ── */
+.source-container { background: var(--white); border: 0.5px solid var(--border); border-radius: var(--radius-lg); overflow: hidden; min-height: 200px; }
+.source-bar {
+  padding: 10px 16px; border-bottom: 0.5px solid var(--border);
+  display: flex; align-items: center; justify-content: space-between;
+  background: var(--surface);
+}
+.file-path { display: flex; align-items: center; gap: 3px; font-size: 11.5px; font-family: var(--mono); color: var(--text-3); }
+.fp-seg { color: var(--text-2); }
+.fp-active { color: var(--text-1); font-weight: 500; }
+.fp-sep { color: var(--border-strong); margin: 0 2px; }
+.source-actions { display: flex; gap: 6px; }
+.src-btn {
+  font-size: 11px; color: var(--text-2); padding: 3px 10px;
+  border-radius: var(--radius-sm); border: 0.5px solid var(--border-strong);
+  background: var(--white); cursor: pointer; font-family: var(--font);
+  display: flex; align-items: center; gap: 4px; transition: all 0.1s;
+}
+.src-btn:hover { color: var(--text-1); border-color: var(--text-1); }
+.git-meta {
+  padding: 7px 16px; border-bottom: 0.5px solid var(--border);
+  display: flex; align-items: center; gap: 16px; background: var(--surface);
+  flex-wrap: wrap;
+}
+.git-item { display: flex; align-items: center; gap: 5px; font-size: 11px; color: var(--text-2); font-family: var(--mono); }
+.editor { display: flex; background: #1C1C1C; min-height: 480px; overflow-x: auto; }
+.line-nums { padding: 20px 0; min-width: 44px; background: #181818; border-right: 1px solid #262626; flex-shrink: 0; user-select: none; }
+.ln { display: block; font-size: 11.5px; font-family: var(--mono); color: #444; padding: 0 12px; line-height: 1.9; text-align: right; }
+.ln.hl { color: #888; background: #242424; }
+.code-content { padding: 20px 22px; font-family: var(--mono); font-size: 11.5px; line-height: 1.9; overflow-x: auto; flex: 1; }
+.cl { display: block; white-space: pre; }
+.cl.hl { background: #242424; margin: 0 -22px; padding: 0 22px; }
+.ck { color: #79B8FF; } .cs { color: #9ECBA4; } .cv { color: #E8C97A; }
+.cn { color: #EF9A9A; } .cc { color: #555; } .cm { color: #CE93D8; }
+.cp { color: #D4D0CB; } .clink { color: #E8C97A; text-decoration: underline; text-decoration-color: #555; }
+
+/* ── INLINE SECTIONS (migrated from right panel) ── */
+.usage-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px 32px; }
+.usage-item { margin-bottom: 12px; }
+.usage-item:last-child { margin-bottom: 0; }
+.usage-row { display: flex; justify-content: space-between; align-items: center; margin-bottom: 5px; }
+.usage-name { font-size: 13px; color: var(--text-1); }
+.usage-pct { font-size: 12px; color: var(--text-2); font-family: var(--mono); font-weight: 500; }
+.usage-bar { height: 3px; background: var(--surface-2); border-radius: 2px; overflow: hidden; }
+.usage-fill { height: 100%; background: var(--text-1); border-radius: 2px; }
+.tok-row { display: flex; align-items: center; gap: 10px; padding: 9px 0; border-bottom: 0.5px solid var(--border); }
+.tok-row:last-child { border-bottom: none; }
+.tok-swatch { width: 16px; height: 16px; border-radius: 4px; flex-shrink: 0; border: 0.5px solid var(--border); }
+.tok-icon-wrap { width: 16px; height: 16px; flex-shrink: 0; display: flex; align-items: center; justify-content: center; }
+.tok-name { font-size: 12px; font-family: var(--mono); color: var(--text-1); width: 200px; flex-shrink: 0; }
+.tok-intent { font-size: 12px; color: var(--text-2); flex: 1; }
+.tok-val { font-size: 11px; color: var(--text-2); font-family: var(--mono); }
+.ai-box { border: 0.5px solid var(--border); border-radius: var(--radius-lg); overflow: hidden; }
+.ai-input-row { display: flex; align-items: center; gap: 10px; padding: 13px 16px; border-bottom: 0.5px solid var(--border); background: var(--white); }
+.ai-input { flex: 1; font-family: var(--font); font-size: 13.5px; border: none; outline: none; background: none; color: var(--text-1); }
+.ai-input::placeholder { color: var(--text-3); }
+.ai-result { padding: 14px 16px; background: var(--surface); font-size: 13px; color: var(--text-1); line-height: 1.65; }
+.ai-meta { display: flex; align-items: center; gap: 5px; font-size: 11px; color: var(--accent); font-weight: 500; margin-bottom: 8px; }
+.ai-cite { display: inline; background: var(--accent-bg); color: var(--accent); font-size: 10px; padding: 1px 5px; border-radius: 3px; font-family: var(--mono); margin-left: 3px; }
+.examples-grid { display: flex; flex-direction: column; gap: 0; width: 100%; }
+.example-row {
+  display: flex; align-items: flex-start; gap: 24px;
+  padding: 22px 24px;
+  border-bottom: 0.5px solid var(--border);
+}
+.example-row:last-child { border-bottom: none; }
+.example-context-col { width: 120px; flex-shrink: 0; display: flex; flex-direction: column; gap: 5px; }
+.example-context-label { font-size: 10px; font-weight: 600; color: var(--text-2); text-transform: uppercase; letter-spacing: 0.7px; }
+.example-context-desc { font-size: 11.5px; color: var(--text-2); line-height: 1.4; }
+.example-preview-col { flex: 1; }
+.example-frame {
+  background: var(--surface);
+  border: 0.5px solid var(--border);
+  border-radius: var(--radius-lg);
+  overflow: hidden;
+}
+.example-frame-label {
+  font-size: 10px; font-family: var(--mono); color: var(--text-2);
+  padding: 8px 14px;
+  border-bottom: 0.5px solid var(--border);
+  display: flex; align-items: center; justify-content: space-between;
+  background: var(--white);
+}
+.view-comp-btn {
+  display: inline-flex; align-items: center; gap: 4px;
+  font-size: 10.5px; font-weight: 500; color: var(--accent);
+  background: var(--accent-bg); border: 0.5px solid var(--accent-border);
+  border-radius: var(--radius-sm); padding: 3px 9px;
+  cursor: pointer; font-family: var(--font); text-decoration: none;
+  transition: all 0.1s;
+}
+.view-comp-btn:hover { background: var(--accent); color: white; }
+.example-frame-body { padding: 20px 18px; }
+.edit-canvas-btn {
+  display: inline-flex; align-items: center; gap: 5px;
+  font-size: 11.5px; font-weight: 500;
+  color: var(--text-2); background: var(--white);
+  border: 0.5px solid var(--border-strong);
+  border-radius: var(--radius-md);
+  padding: 5px 10px; cursor: pointer;
+  font-family: var(--font); transition: all 0.1s;
+  white-space: nowrap;
+}
+.edit-canvas-btn:hover { color: var(--text-1); border-color: var(--text-1); background: var(--surface); }
+
+/* ── TOC COLUMN — fixed, between sidebar and main ── */
+.toc-col {
+  width: 180px;
+  flex-shrink: 0;
+  position: sticky;
+  top: 0;
+  align-self: flex-start;
+  padding: 116px 0 40px 40px;
+  max-height: 100vh;
+  overflow-y: auto;
+}
+.toc-col-label {
+  font-size: 10px; font-weight: 600; color: var(--text-2);
+  text-transform: uppercase; letter-spacing: 0.7px;
+  margin-bottom: 10px;
+}
+.toc-col-item {
+  display: block; font-size: 12px; color: var(--text-2);
+  padding: 4px 0; text-decoration: none;
+  transition: color 0.12s; line-height: 1.6;
+  white-space: nowrap;
+}
+.toc-col-item:hover { color: var(--text-2); }
+.toc-col-item.active { color: var(--text-1); font-weight: 500; }
+
+/* ── AI ASSISTANT PANEL — slides in from right ── */
+.ai-panel {
+  position: fixed;
+  top: var(--topbar-h); right: 0; bottom: 0;
+  width: 450px; max-width: 450px;
+  background: var(--white);
+  border-left: 0.5px solid var(--border);
+  display: flex; flex-direction: column;
+  transform: translateX(100%);
+  transition: transform 0.22s cubic-bezier(0.4, 0, 0.2, 1);
+  z-index: 200;
+  box-shadow: -4px 0 20px rgba(0,0,0,0.06);
+}
+.ai-panel.open { transform: translateX(0); }
+
+.ai-panel-head {
+  padding: 14px 16px;
+  border-bottom: 0.5px solid var(--border);
+  display: flex; align-items: center; justify-content: space-between;
+  flex-shrink: 0;
+}
+.ai-panel-title {
+  font-size: 13px; font-weight: 500; color: var(--text-1);
+  display: flex; align-items: center; gap: 7px;
+}
+.ai-panel-context {
+  font-size: 11px; color: var(--text-2);
+  background: var(--surface-2); padding: 2px 8px;
+  border-radius: 20px;
+}
+.ai-close {
+  width: 28px; height: 28px; border: none;
+  background: none; cursor: pointer;
+  display: flex; align-items: center; justify-content: center;
+  color: var(--text-2); border-radius: var(--radius-md);
+  transition: all 0.1s;
+}
+.ai-close:hover { background: var(--surface); color: var(--text-1); }
+
+.ai-panel-messages {
+  flex: 1; overflow-y: auto; padding: 16px;
+  display: flex; flex-direction: column; gap: 16px;
+}
+
+.ai-msg-user {
+  align-self: flex-end;
+  background: var(--text-1); color: white;
+  font-size: 13px; line-height: 1.5;
+  padding: 10px 13px; border-radius: 12px 12px 3px 12px;
+  max-width: 85%;
+}
+
+.ai-msg-ai {
+  align-self: flex-start;
+  background: var(--surface);
+  border: 0.5px solid var(--border);
+  font-size: 13px; color: var(--text-1); line-height: 1.6;
+  padding: 12px 14px; border-radius: 3px 12px 12px 12px;
+  max-width: 95%;
+}
+.ai-msg-meta {
+  font-size: 10.5px; color: var(--accent);
+  font-weight: 500; margin-bottom: 6px;
+  display: flex; align-items: center; gap: 4px;
+}
+.ai-msg-cite {
+  display: inline; background: var(--accent-bg); color: var(--accent);
+  font-size: 10px; padding: 1px 5px; border-radius: 3px;
+  font-family: var(--mono); margin-left: 3px; cursor: pointer;
+}
+
+.ai-panel-input {
+  padding: 12px 14px;
+  border-top: 0.5px solid var(--border);
+  display: flex; align-items: center; gap: 8px;
+  flex-shrink: 0; background: var(--white);
+}
+.ai-panel-field {
+  flex: 1; font-family: var(--font); font-size: 13px;
+  border: 0.5px solid var(--border); border-radius: var(--radius-md);
+  padding: 8px 12px; outline: none; color: var(--text-1);
+  background: var(--surface);
+  transition: border-color 0.1s;
+}
+.ai-panel-field:focus { border-color: var(--accent); background: var(--white); }
+.ai-panel-send {
+  width: 32px; height: 32px; border-radius: var(--radius-md);
+  background: var(--text-1); color: white; border: none;
+  cursor: pointer; display: flex; align-items: center; justify-content: center;
+  flex-shrink: 0; transition: opacity 0.1s;
+}
+.ai-panel-send:hover { opacity: 0.8; }
+
+/* ── INLINE AI TRIGGER — right-aligned in content ── */
+/* ── USAGE BADGE inline in variant ── */
+.usage-badge {
+  display: inline-flex; align-items: center; gap: 4px;
+  font-size: 11px; font-family: var(--mono); font-weight: 500;
+  color: var(--text-3); background: var(--surface-2);
+  padding: 2px 8px; border-radius: 20px;
+  border: 0.5px solid var(--border);
+}
+.usage-badge-fill {
+  display: inline-block; height: 4px; border-radius: 2px;
+  background: var(--text-1); margin-right: 2px;
+}
+
+/* ── TWO COLUMN LAYOUT INSIDE MAIN ── */
+.article-col {
+  flex: 1;
+  min-width: 0;
+  padding: 44px 48px 80px 40px;
+}
+
+/* ── AI TOPBAR TRIGGER ── */
+.ai-topbar-trigger {
+  display: inline-flex; align-items: center; gap: 6px;
+  font-size: 12.5px; font-weight: 400; color: var(--text-1);
+  background: none; border: 0.5px solid var(--border);
+  border-radius: 20px; padding: 6px 14px;
+  cursor: pointer; font-family: var(--font);
+  transition: all 0.12s;
+}
+.ai-topbar-trigger:hover {
+  color: var(--accent); border-color: var(--accent-border);
+  background: var(--accent-bg);
+}
+
+/* ── RESPONSIVE ── */
+@media (max-width: 960px) { :root { --sidebar-w: 190px; } .toc-col { display: none; } .tb-center { display: none; } }
+@media (max-width: 800px) {
+  .sidebar { display: none; } .main { margin-left: 0; }
+  .main-inner { padding: 24px 20px 60px; }
+  .pairing-buttons { padding-left: 0; flex-wrap: wrap; }
+  .pairing-context { width: auto; }
+  .tb-center { display: none; }
+  .variant-card { flex-wrap: wrap; }
+  .variant-card-preview { width: 100%; }
+}
+@media (max-width: 560px) {
+  .preview-tabs { overflow-x: auto; }
+}
+</style>
+</head>
+<body>
+
+<div class="topbar">
+  <div class="tb-left">
+    <a class="logo" href="#">
+      <div class="logo-mark">
+        <svg width="13" height="13" viewBox="0 0 13 13" fill="none">
+          <rect x="1" y="1" width="4.5" height="4.5" rx="1" fill="white"/>
+          <rect x="7.5" y="1" width="4.5" height="4.5" rx="1" fill="white"/>
+          <rect x="1" y="7.5" width="4.5" height="4.5" rx="1" fill="white"/>
+          <rect x="7.5" y="7.5" width="4.5" height="4.5" rx="1" fill="white" opacity="0.4"/>
+        </svg>
+      </div>
+      noon DS
+    </a>
+    <nav class="nav-pills">
+      <a class="nav-pill" href="Screen_1_Canvas.html">S1 — Authoring</a>
+      <a class="nav-pill active" href="#">S2 — Documentation</a>
+    </nav>
+  </div>
+  <div class="tb-center">
+    <a href="#">Library</a>
+    <span class="bc-sep">/</span>
+    <a href="#">Components</a>
+    <span class="bc-sep">/</span>
+    <a href="#">Actions</a>
+    <span class="bc-sep">/</span>
+    <span class="bc-cur">Button</span>
+  </div>
+  <div class="tb-right">
+    <button class="icon-btn"><i data-lucide="search" width="15" height="15"></i></button>
+    <button class="icon-btn"><i data-lucide="bell" width="15" height="15"></i></button>
+    <button class="icon-btn"><i data-lucide="settings" width="15" height="15"></i></button>
+    <div class="avatar">KA</div>
+  </div>
+</div>
+
+<div class="layout">
+
+  <!-- SIDEBAR -->
+  <aside class="sidebar">
+    <div class="sb-search">
+      <div class="sb-search-box">
+        <i data-lucide="search" width="13" height="13" style="color:var(--text-3);flex-shrink:0"></i>
+        <span class="sb-search-text">Search components...</span>
+      </div>
+    </div>
+    <div class="sb-body">
+
+      <!-- Foundations -->
+      <div class="sb-acc">
+        <button class="sb-acc-trigger" onclick="toggleAcc(this)" aria-expanded="false">
+          <span class="sb-group-label">Foundations</span>
+          <span class="sb-acc-chevron"><i data-lucide="chevron-down" width="12" height="12"></i></span>
+        </button>
+        <div class="sb-acc-body collapsed">
+          <a class="sb-item" href="#"><span class="sb-ico"><i data-lucide="droplets" width="14" height="14"></i></span><span class="sb-name">Color</span><span class="s-dot s-stable"></span></a>
+          <a class="sb-item" href="#"><span class="sb-ico"><i data-lucide="type" width="14" height="14"></i></span><span class="sb-name">Typography</span><span class="s-dot s-stable"></span></a>
+          <a class="sb-item" href="#"><span class="sb-ico"><i data-lucide="move-horizontal" width="14" height="14"></i></span><span class="sb-name">Spacing</span><span class="s-dot s-stable"></span></a>
+          <a class="sb-item" href="#"><span class="sb-ico"><i data-lucide="layers" width="14" height="14"></i></span><span class="sb-name">Elevation</span><span class="s-dot s-stable"></span></a>
+        </div>
+      </div>
+
+      <!-- Actions — open by default -->
+      <div class="sb-acc">
+        <button class="sb-acc-trigger" onclick="toggleAcc(this)" aria-expanded="true">
+          <span class="sb-group-label">Actions</span>
+          <span class="sb-acc-chevron"><i data-lucide="chevron-down" width="12" height="12"></i></span>
+        </button>
+        <div class="sb-acc-body">
+          <a class="sb-item active" href="#"><span class="sb-ico"><i data-lucide="square" width="14" height="14"></i></span><span class="sb-name">Button</span><span class="s-dot s-stable"></span></a>
+          <a class="sb-item" href="#"><span class="sb-ico"><i data-lucide="mouse-pointer-click" width="14" height="14"></i></span><span class="sb-name">IconButton</span><span class="s-dot s-stable"></span></a>
+          <a class="sb-item" href="#"><span class="sb-ico"><i data-lucide="plus-circle" width="14" height="14"></i></span><span class="sb-name">FAB</span><span class="s-dot s-evolving"></span></a>
+          <a class="sb-item" href="#"><span class="sb-ico"><i data-lucide="link" width="14" height="14"></i></span><span class="sb-name">LinkText</span><span class="s-dot s-stable"></span></a>
+        </div>
+      </div>
+
+      <!-- Forms -->
+      <div class="sb-acc">
+        <button class="sb-acc-trigger" onclick="toggleAcc(this)" aria-expanded="false">
+          <span class="sb-group-label">Forms</span>
+          <span class="sb-acc-chevron"><i data-lucide="chevron-down" width="12" height="12"></i></span>
+        </button>
+        <div class="sb-acc-body collapsed">
+          <a class="sb-item" href="#"><span class="sb-ico"><i data-lucide="text-cursor-input" width="14" height="14"></i></span><span class="sb-name">Input</span><span class="s-dot s-evolving"></span></a>
+          <a class="sb-item" href="#"><span class="sb-ico"><i data-lucide="chevrons-up-down" width="14" height="14"></i></span><span class="sb-name">Select</span><span class="s-dot s-evolving"></span></a>
+          <a class="sb-item" href="#"><span class="sb-ico"><i data-lucide="check-square" width="14" height="14"></i></span><span class="sb-name">Checkbox</span><span class="s-dot s-stable"></span></a>
+          <a class="sb-item" href="#"><span class="sb-ico"><i data-lucide="toggle-left" width="14" height="14"></i></span><span class="sb-name">Toggle</span><span class="s-dot s-stable"></span></a>
+          <a class="sb-item" href="#"><span class="sb-ico"><i data-lucide="sliders-horizontal" width="14" height="14"></i></span><span class="sb-name">Slider</span><span class="s-dot s-none"></span></a>
+        </div>
+      </div>
+
+      <!-- Overlays -->
+      <div class="sb-acc">
+        <button class="sb-acc-trigger" onclick="toggleAcc(this)" aria-expanded="false">
+          <span class="sb-group-label">Overlays</span>
+          <span class="sb-acc-chevron"><i data-lucide="chevron-down" width="12" height="12"></i></span>
+        </button>
+        <div class="sb-acc-body collapsed">
+          <a class="sb-item" href="#"><span class="sb-ico"><i data-lucide="layout-panel-top" width="14" height="14"></i></span><span class="sb-name">Modal</span><span class="s-dot s-contested"></span></a>
+          <a class="sb-item" href="#"><span class="sb-ico"><i data-lucide="panel-right" width="14" height="14"></i></span><span class="sb-name">Drawer</span><span class="s-dot s-evolving"></span></a>
+          <a class="sb-item" href="#"><span class="sb-ico"><i data-lucide="message-square" width="14" height="14"></i></span><span class="sb-name">Tooltip</span><span class="s-dot s-none"></span></a>
+          <a class="sb-item" href="#"><span class="sb-ico"><i data-lucide="square-dot" width="14" height="14"></i></span><span class="sb-name">Popover</span><span class="s-dot s-none"></span></a>
+        </div>
+      </div>
+
+      <!-- Feedback -->
+      <div class="sb-acc">
+        <button class="sb-acc-trigger" onclick="toggleAcc(this)" aria-expanded="false">
+          <span class="sb-group-label">Feedback</span>
+          <span class="sb-acc-chevron"><i data-lucide="chevron-down" width="12" height="12"></i></span>
+        </button>
+        <div class="sb-acc-body collapsed">
+          <a class="sb-item" href="#"><span class="sb-ico"><i data-lucide="tag" width="14" height="14"></i></span><span class="sb-name">Badge</span><span class="s-dot s-stable"></span></a>
+          <a class="sb-item" href="#"><span class="sb-ico"><i data-lucide="alert-triangle" width="14" height="14"></i></span><span class="sb-name">Banner</span><span class="s-dot s-evolving"></span></a>
+          <a class="sb-item" href="#"><span class="sb-ico"><i data-lucide="loader" width="14" height="14"></i></span><span class="sb-name">Spinner</span><span class="s-dot s-stable"></span></a>
+        </div>
+      </div>
+
+      <!-- Navigation -->
+      <div class="sb-acc">
+        <button class="sb-acc-trigger" onclick="toggleAcc(this)" aria-expanded="false">
+          <span class="sb-group-label">Navigation</span>
+          <span class="sb-acc-chevron"><i data-lucide="chevron-down" width="12" height="12"></i></span>
+        </button>
+        <div class="sb-acc-body collapsed">
+          <a class="sb-item" href="#"><span class="sb-ico"><i data-lucide="layout-dashboard" width="14" height="14"></i></span><span class="sb-name">Sidebar</span><span class="s-dot s-stable"></span></a>
+          <a class="sb-item" href="#"><span class="sb-ico"><i data-lucide="menu" width="14" height="14"></i></span><span class="sb-name">Tabs</span><span class="s-dot s-stable"></span></a>
+          <a class="sb-item" href="#"><span class="sb-ico"><i data-lucide="chevron-right" width="14" height="14"></i></span><span class="sb-name">Breadcrumb</span><span class="s-dot s-stable"></span></a>
+        </div>
+      </div>
+
+    </div>
+
+    <!-- Intent confidence accordion -->
+    <div class="sb-legend">
+      <button class="sb-legend-trigger" onclick="toggleLegend(this)" aria-expanded="false">
+        <span class="sb-legend-title">Intent confidence</span>
+        <span class="sb-acc-chevron"><i data-lucide="chevron-down" width="12" height="12"></i></span>
+      </button>
+      <div class="sb-legend-body collapsed" id="legendBody">
+        <div class="legend-item"><span class="s-dot s-stable"></span>Stable — fully documented</div>
+        <div class="legend-item"><span class="s-dot s-evolving"></span>Evolving — open questions</div>
+        <div class="legend-item"><span class="s-dot s-contested"></span>Contested — multiple views</div>
+        <div class="legend-item"><span class="s-dot s-none"></span>No intent — not yet captured</div>
+      </div>
+    </div>
+
+  </aside>
+
+  <!-- AI ASSISTANT PANEL -->
+  <div class="ai-panel" id="aiPanel">
+    <div class="ai-panel-head">
+      <div class="ai-panel-title">
+        <i data-lucide="sparkles" width="14" height="14" style="color:var(--accent)"></i>
+        noon AI
+        <span class="ai-panel-context">Button</span>
+      </div>
+      <button class="ai-close" onclick="closeAI()" title="Close">
+        <i data-lucide="x" width="14" height="14"></i>
+      </button>
+    </div>
+    <div class="ai-panel-messages" id="aiMessages">
+      <div class="ai-msg-ai">
+        <div class="ai-msg-meta">
+          <i data-lucide="sparkles" width="10" height="10"></i>
+          noon AI · button.mdx
+        </div>
+        I know everything about the Button component — its intent, pairing rules, decision history, and tokens. Ask me anything.
+      </div>
+      <div class="ai-msg-user">What pairs with destructive?</div>
+      <div class="ai-msg-ai">
+        <div class="ai-msg-meta">
+          <i data-lucide="sparkles" width="10" height="10"></i>
+          noon AI · high confidence
+        </div>
+        Destructive always pairs with Ghost — never Primary or Secondary. Both carry dominant visual weight, so pairing them creates conflict and erodes the user's sense of which action is safe.<span class="ai-msg-cite">pairings.L3</span>
+        <br><br>
+        The rule exists because teams were previously using Primary + Destructive together, which made Cancel feel equally dangerous as Delete.<span class="ai-msg-cite">decisions/button-001.md#L18</span>
+      </div>
+    </div>
+    <div class="ai-panel-input">
+      <input class="ai-panel-field" type="text" placeholder="Ask about Button..." id="aiPanelInput">
+      <button class="ai-panel-send" onclick="sendAI()">
+        <i data-lucide="arrow-up" width="14" height="14"></i>
+      </button>
+    </div>
+  </div>
+
+  <!-- MAIN -->
+  <main class="main">
+    <div class="main-inner">
+
+      <!-- ON THIS PAGE — sticky left column, part of main layout -->
+      <nav class="toc-col" id="tocCol">
+        <div class="toc-col-label">On this page</div>
+        <a class="toc-col-item" href="#sec-overview">Overview</a>
+        <a class="toc-col-item" href="#sec-when">When to use</a>
+        <a class="toc-col-item" href="#sec-never">Never use for</a>
+        <a class="toc-col-item" href="#sec-pairings">Pairing rules</a>
+        <a class="toc-col-item" href="#sec-why">Why it exists this way</a>
+        <a class="toc-col-item" href="#sec-tokens">Tokens</a>
+        <a class="toc-col-item" href="#sec-related">Related</a>
+      </nav>
+
+      <div class="article-col">
+      <div id="sec-overview" style="position:relative"></div>
+      <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:28px">
+        <div class="mode-toggle" id="modeToggle">
+          <button class="mt-btn active" onclick="setMode('human',this)">Human</button>
+          <button class="mt-btn" onclick="setMode('source',this)">Source</button>
+        </div>
+        <div style="display:flex;align-items:center;gap:8px">
+          <button class="edit-canvas-btn">
+            <i data-lucide="pen-line" width="12" height="12"></i>
+            Edit in Canvas
+          </button>
+          <button class="ai-topbar-trigger" onclick="openAI()">
+            <i data-lucide="sparkles" width="13" height="13" style="color:var(--accent)"></i>
+            <span>Ask noon AI</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- ── HUMAN VIEW ── -->
+      <div id="view-human" id="sec-overview">
+
+        <div class="comp-header">
+          <h1 class="comp-title">Button</h1>
+          <div class="comp-badges">
+            <span class="badge badge-stable"><span class="s-dot s-stable"></span>Stable</span>
+            <span class="badge badge-version">v2.4.1</span>
+          </div>
+        </div>
+
+        <p class="comp-intent">Triggers a discrete action — form submission, confirmation, or state change. The visual weight of the variant must match the commitment weight of the action. Never use for navigation.</p>
+
+        <!-- PREVIEW — tabbed -->
+        <div class="preview-section">
+        <div class="preview-tabs" id="previewTabs">
+          <div style="display:flex;align-items:center;flex:1">
+            <div class="preview-tab active" onclick="setPreview('variants',this)">All variants</div>
+            <div class="preview-tab" onclick="setPreview('pairings',this)">Pairings</div>
+            <div class="preview-tab" onclick="setPreview('examples',this)">Examples</div>
+          </div>
+        </div>
+
+          <!-- PAIRINGS TAB -->
+          <div id="preview-variants" class="preview-canvas">
+            <div class="variant-grid">
+              <div class="variant-card">
+                <div class="variant-card-preview"><button class="btn btn-primary">Primary</button></div>
+                <div class="variant-card-info">
+                  <div style="display:flex;align-items:center;gap:8px;margin-bottom:4px">
+                    <div class="variant-name">Primary</div>
+                    <div class="usage-badge"><span class="usage-badge-fill" style="width:28px"></span>68%</div>
+                  </div>
+                  <div class="variant-desc">High commitment. Dominant action. One per view maximum.</div>
+                </div>
+                <div class="variant-weight">weight: high</div>
+              </div>
+              <div class="variant-card">
+                <div class="variant-card-preview"><button class="btn btn-secondary">Secondary</button></div>
+                <div class="variant-card-info">
+                  <div style="display:flex;align-items:center;gap:8px;margin-bottom:4px">
+                    <div class="variant-name">Secondary</div>
+                    <div class="usage-badge"><span class="usage-badge-fill" style="width:12px"></span>19%</div>
+                  </div>
+                  <div class="variant-desc">Supporting action. Reversible. Pairs alongside primary.</div>
+                </div>
+                <div class="variant-weight">weight: medium</div>
+              </div>
+              <div class="variant-card">
+                <div class="variant-card-preview"><button class="btn btn-ghost">Ghost</button></div>
+                <div class="variant-card-info">
+                  <div style="display:flex;align-items:center;gap:8px;margin-bottom:4px">
+                    <div class="variant-name">Ghost</div>
+                    <div class="usage-badge"><span class="usage-badge-fill" style="width:6px"></span>9%</div>
+                  </div>
+                  <div class="variant-desc">Tertiary. No fill, no border. Escape hatch or low-stakes action in dense contexts.</div>
+                </div>
+                <div class="variant-weight">weight: low</div>
+              </div>
+              <div class="variant-card">
+                <div class="variant-card-preview"><button class="btn btn-destructive">Destructive</button></div>
+                <div class="variant-card-info">
+                  <div style="display:flex;align-items:center;gap:8px;margin-bottom:4px">
+                    <div class="variant-name">Destructive</div>
+                    <div class="usage-badge"><span class="usage-badge-fill" style="width:3px"></span>4%</div>
+                  </div>
+                  <div class="variant-desc">Dangerous and irreversible. Always pair with Ghost, never with Primary.</div>
+                </div>
+                <div class="variant-weight">weight: danger</div>
+              </div>
+            </div>
+          </div>
+
+          <div id="preview-pairings" class="preview-canvas" style="display:none">
+            <div class="pairing-row">
+              <div class="pairing-label-row">
+                <span class="pairing-context">Modal footer</span>
+                <span class="pairing-rule">Primary carries the commitment. Ghost offers exit without competing.</span>
+              </div>
+              <div class="pairing-buttons">
+                <button class="btn btn-primary">Confirm changes</button>
+                <button class="btn btn-ghost">Cancel</button>
+              </div>
+            </div>
+
+            <div class="pairing-row">
+              <div class="pairing-label-row">
+                <span class="pairing-context">Form actions</span>
+                <span class="pairing-rule">Submit is irreversible. Save draft is reversible — earns secondary weight.</span>
+              </div>
+              <div class="pairing-buttons">
+                <button class="btn btn-primary">Submit</button>
+                <button class="btn btn-secondary">Save draft</button>
+              </div>
+            </div>
+
+            <div class="pairing-row">
+              <div class="pairing-label-row">
+                <span class="pairing-context">Danger confirm</span>
+                <span class="pairing-rule">Destructive never pairs with Primary — they'd compete. Ghost is the only safe pair.</span>
+              </div>
+              <div class="pairing-buttons">
+                <button class="btn btn-destructive">Delete project</button>
+                <button class="btn btn-ghost">Cancel</button>
+              </div>
+            </div>
+
+            <div class="pairing-row">
+              <div class="pairing-label-row">
+                <span class="pairing-context">Toolbar</span>
+                <span class="pairing-rule">Dense context. Ghost keeps weight minimal. No primary — no single dominant action.</span>
+              </div>
+              <div class="pairing-buttons">
+                <button class="btn btn-ghost" style="font-size:12px;padding:5px 10px">
+                  <i data-lucide="copy" width="13" height="13"></i>
+                  Duplicate
+                </button>
+                <button class="btn btn-ghost" style="font-size:12px;padding:5px 10px">
+                  <i data-lucide="archive" width="13" height="13"></i>
+                  Archive
+                </button>
+                <button class="btn btn-ghost" style="font-size:12px;padding:5px 10px">
+                  <i data-lucide="trash-2" width="13" height="13"></i>
+                  Delete
+                </button>
+              </div>
+            </div>
+          </div>
+
+          <!-- EXAMPLES TAB -->
+          <div id="preview-examples" class="preview-canvas" style="display:none">
+            <div class="examples-grid">
+
+              <!-- Example 1: Modal Footer -->
+              <div class="example-row">
+                <div class="example-context-col">
+                  <div class="example-context-label">Modal</div>
+                  <div class="example-context-desc">Confirm or dismiss a destructive action</div>
+                </div>
+                <div class="example-preview-col">
+                  <div class="example-frame">
+                    <div class="example-frame-label">
+                      <span>Modal · Delete confirmation</span>
+                      <a class="view-comp-btn" href="#">
+                        <i data-lucide="arrow-right" width="10" height="10"></i>
+                        View Modal
+                      </a>
+                    </div>
+                    <div class="example-frame-body">
+                      <div style="background:var(--white);border:0.5px solid var(--border);border-radius:var(--radius-lg);padding:20px;max-width:380px">
+                        <div style="font-size:14px;font-weight:500;color:var(--text-1);margin-bottom:6px">Delete this component?</div>
+                        <div style="font-size:13px;color:var(--text-2);line-height:1.5;margin-bottom:20px">This action cannot be undone. The component will be removed from all screens that reference it.</div>
+                        <div style="display:flex;gap:8px;justify-content:flex-end">
+                          <button class="btn btn-ghost" style="font-size:12.5px;padding:7px 14px">Cancel</button>
+                          <button class="btn btn-destructive" style="font-size:12.5px;padding:7px 14px">Delete component</button>
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Example 2: Card CTA -->
+              <div class="example-row">
+                <div class="example-context-col">
+                  <div class="example-context-label">Card</div>
+                  <div class="example-context-desc">Primary CTA inside a component library card</div>
+                </div>
+                <div class="example-preview-col">
+                  <div class="example-frame">
+                    <div class="example-frame-label">
+                      <span>Card · Component library</span>
+                      <a class="view-comp-btn" href="#">
+                        <i data-lucide="arrow-right" width="10" height="10"></i>
+                        View Card
+                      </a>
+                    </div>
+                    <div class="example-frame-body">
+                      <div style="display:flex;gap:12px;max-width:560px">
+                        <div style="background:var(--white);border:0.5px solid var(--border);border-radius:var(--radius-lg);padding:16px;flex:1">
+                          <div style="background:var(--surface-2);border-radius:var(--radius-md);height:56px;margin-bottom:12px;display:flex;align-items:center;justify-content:center">
+                            <i data-lucide="square" width="20" height="20" style="color:var(--text-3)"></i>
+                          </div>
+                          <div style="font-size:13px;font-weight:500;color:var(--text-1);margin-bottom:3px">Button</div>
+                          <div style="font-size:11.5px;color:var(--text-2);margin-bottom:14px">Actions · v2.4.1</div>
+                          <div style="display:flex;gap:6px">
+                            <button class="btn btn-primary" style="font-size:12px;padding:6px 14px;flex:1;justify-content:center">Add to canvas</button>
+                            <button class="btn btn-ghost" style="font-size:12px;padding:6px 10px"><i data-lucide="bookmark" width="13" height="13"></i></button>
+                          </div>
+                        </div>
+                        <div style="background:var(--white);border:0.5px solid var(--border);border-radius:var(--radius-lg);padding:16px;flex:1">
+                          <div style="background:var(--surface-2);border-radius:var(--radius-md);height:56px;margin-bottom:12px;display:flex;align-items:center;justify-content:center">
+                            <i data-lucide="text-cursor-input" width="20" height="20" style="color:var(--text-3)"></i>
+                          </div>
+                          <div style="font-size:13px;font-weight:500;color:var(--text-1);margin-bottom:3px">Input</div>
+                          <div style="font-size:11.5px;color:var(--text-2);margin-bottom:14px">Forms · v1.8.0</div>
+                          <div style="display:flex;gap:6px">
+                            <button class="btn btn-primary" style="font-size:12px;padding:6px 14px;flex:1;justify-content:center">Add to canvas</button>
+                            <button class="btn btn-ghost" style="font-size:12px;padding:6px 10px"><i data-lucide="bookmark" width="13" height="13"></i></button>
+                          </div>
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+            </div>
+          </div>
+
+        </div><!-- end preview-section -->
+
+        <!-- WHEN TO USE -->
+        <div class="sec-label" id="sec-when">When to use</div>
+        <div class="doc-list">
+          <div class="doc-item"><span class="di-marker di-do">✓</span>User needs to commit to a form submission — the action is final and intentional.</div>
+          <div class="doc-item"><span class="di-marker di-do">✓</span>Confirming a state change or triggering a destructive action like delete or archive.</div>
+          <div class="doc-item"><span class="di-marker di-do">✓</span>A single dominant call-to-action per view. Maximum one primary button visible at a time.</div>
+          <div class="doc-item"><span class="di-marker di-do">✓</span>Toolbar actions with immediate effect — publish, save, apply filters.</div>
+        </div>
+
+        <div class="doc-hr"></div>
+
+        <!-- NEVER USE FOR -->
+        <div class="sec-label" id="sec-never">Never use for</div>
+        <div class="doc-list">
+          <div class="doc-item"><span class="di-marker di-dont">✕</span>Navigation between pages, views, or sections. Use a Link or anchor element instead.</div>
+          <div class="doc-item"><span class="di-marker di-dont">✕</span>Pairing Primary with Destructive — they are both dominant and will create visual conflict.</div>
+          <div class="doc-item"><span class="di-marker di-dont">✕</span>Stacking more than two variants in the same action group — primary + ghost is the ceiling.</div>
+          <div class="doc-item"><span class="di-marker di-dont">✕</span>Inline within body text or paragraphs — buttons are block affordances, not inline elements.</div>
+        </div>
+
+        <div class="doc-hr"></div>
+
+        <!-- PAIRINGS TABLE -->
+        <div class="sec-label" id="sec-pairings">Pairing rules</div>
+        <table class="pairings-table">
+          <thead>
+            <tr>
+              <th>Context</th>
+              <th>Combination</th>
+              <th>Rule</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td class="pt-context">Modal, dialog</td>
+              <td>
+                <div class="pt-combo">
+                  <span class="pt-chip pt-primary">primary</span>
+                  <span class="pt-plus">+</span>
+                  <span class="pt-chip pt-ghost">ghost</span>
+                </div>
+              </td>
+              <td class="pt-rule">Ghost for cancel — never secondary, which implies equal weight.</td>
+            </tr>
+            <tr>
+              <td class="pt-context">Form footer</td>
+              <td>
+                <div class="pt-combo">
+                  <span class="pt-chip pt-primary">primary</span>
+                  <span class="pt-plus">+</span>
+                  <span class="pt-chip pt-secondary">secondary</span>
+                </div>
+              </td>
+              <td class="pt-rule">Secondary for save draft — reversible action earns medium weight.</td>
+            </tr>
+            <tr>
+              <td class="pt-context">Danger confirm</td>
+              <td>
+                <div class="pt-combo">
+                  <span class="pt-chip pt-destructive">destructive</span>
+                  <span class="pt-plus">+</span>
+                  <span class="pt-chip pt-ghost">ghost</span>
+                </div>
+              </td>
+              <td class="pt-rule">Destructive never pairs with primary. Ghost is the only valid pair.</td>
+            </tr>
+            <tr>
+              <td class="pt-context">Toolbar</td>
+              <td>
+                <div class="pt-combo">
+                  <span class="pt-chip pt-ghost">ghost</span>
+                  <span class="pt-plus">+</span>
+                  <span class="pt-chip pt-ghost">ghost</span>
+                </div>
+              </td>
+              <td class="pt-rule">All ghost in dense toolbars. No single dominant action exists here.</td>
+            </tr>
+            <tr>
+              <td class="pt-context">Standalone CTA</td>
+              <td>
+                <div class="pt-combo">
+                  <span class="pt-chip pt-primary">primary</span>
+                </div>
+              </td>
+              <td class="pt-rule">Single primary with no pair. Used in hero sections or empty states.</td>
+            </tr>
+          </tbody>
+        </table>
+
+        <div class="doc-hr"></div>
+
+        <!-- DECISION TRAIL -->
+        <div class="sec-label" id="sec-why">Why it exists this way</div>
+        <div class="dec-list">
+          <div class="dec-item">
+            <div class="dec-left">
+              <span class="dec-date">Mar 2024</span>
+              <span class="dec-author">@priya</span>
+            </div>
+            <div class="dec-right">
+              <div class="dec-text">Added XS size for toolbar density contexts. Allows button to sit in compact 32px toolbars without visual cramping. Tradeoff: Button now has 4 sizes while Input has 3 — accepted divergence because Button appears across more surface types including toolbars, dialogs, and inline cards.</div>
+              <div class="dec-open"><i data-lucide="corner-down-right" width="12" height="12"></i>Open: should Input adopt XS in v3 to maintain parity?</div>
+            </div>
+          </div>
+          <div class="dec-item">
+            <div class="dec-left">
+              <span class="dec-date">Oct 2023</span>
+              <span class="dec-author">@adi</span>
+            </div>
+            <div class="dec-right">
+              <div class="dec-text">Removed icon-only variant from core Button spec after teams were using it for navigation — creating persistent ambiguity between actions and links. Moved to a dedicated IconButton component with stricter usage constraints and explicit aria-label requirements.</div>
+            </div>
+          </div>
+          <div class="dec-item">
+            <div class="dec-left">
+              <span class="dec-date">Jun 2023</span>
+              <span class="dec-author">@sana</span>
+            </div>
+            <div class="dec-right">
+              <div class="dec-text">Added Destructive as a first-class variant. Previously teams were applying red color overrides to Primary — producing inconsistent dangerous affordances. Destructive now has its own token set and a strict pairing rule: always pair with Ghost, never with Primary or Secondary.</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="doc-hr"></div>
+
+        <!-- TOKENS -->
+        <div class="sec-label" id="sec-tokens">Tokens</div>
+        <div style="margin-bottom:36px">
+          <!-- COLOUR TOKENS — real swatches -->
+          <div class="tok-row">
+            <div class="tok-swatch" style="background:#1A1A18;border-color:#1A1A18"></div>
+            <span class="tok-name">color-action-primary</span>
+            <span class="tok-intent">Primary interactive action</span>
+            <span class="tok-val">#1A1A18</span>
+          </div>
+          <div class="tok-row">
+            <div class="tok-swatch" style="background:#F4F4F3"></div>
+            <span class="tok-name">color-action-secondary</span>
+            <span class="tok-intent">Supporting action, lower weight</span>
+            <span class="tok-val">#F4F4F3</span>
+          </div>
+          <div class="tok-row">
+            <div class="tok-swatch" style="background:#FFF1F1;border-color:#FECDCE"></div>
+            <span class="tok-name">color-action-destructive</span>
+            <span class="tok-intent">Dangerous or irreversible action</span>
+            <span class="tok-val">#FFF1F1</span>
+          </div>
+          <!-- SPACING TOKENS — spacing icon -->
+          <div class="tok-row">
+            <div class="tok-icon-wrap">
+              <i data-lucide="move-horizontal" width="14" height="14" style="color:var(--text-2)"></i>
+            </div>
+            <span class="tok-name">spacing-inset-md</span>
+            <span class="tok-intent">Default button padding (top/bottom · left/right)</span>
+            <span class="tok-val">8 · 16px</span>
+          </div>
+          <div class="tok-row">
+            <div class="tok-icon-wrap">
+              <i data-lucide="move-horizontal" width="14" height="14" style="color:var(--text-2)"></i>
+            </div>
+            <span class="tok-name">spacing-inset-sm</span>
+            <span class="tok-intent">Compact / XS button padding</span>
+            <span class="tok-val">4 · 10px</span>
+          </div>
+          <!-- RADIUS TOKEN — corner icon -->
+          <div class="tok-row">
+            <div class="tok-icon-wrap">
+              <i data-lucide="radius" width="14" height="14" style="color:var(--text-2)"></i>
+            </div>
+            <span class="tok-name">radius-md</span>
+            <span class="tok-intent">Default border radius</span>
+            <span class="tok-val">6px</span>
+          </div>
+          <!-- TYPOGRAPHY TOKENS — type icon -->
+          <div class="tok-row">
+            <div class="tok-icon-wrap">
+              <i data-lucide="type" width="14" height="14" style="color:var(--text-2)"></i>
+            </div>
+            <span class="tok-name">type-label-sm</span>
+            <span class="tok-intent">Button label — default size</span>
+            <span class="tok-val">13px / 500</span>
+          </div>
+          <div class="tok-row">
+            <div class="tok-icon-wrap">
+              <i data-lucide="type" width="14" height="14" style="color:var(--text-2)"></i>
+            </div>
+            <span class="tok-name">type-label-md</span>
+            <span class="tok-intent">Button label — large size</span>
+            <span class="tok-val">14px / 500</span>
+          </div>
+        </div>
+
+        <div class="doc-hr"></div>
+
+        <!-- RELATED -->
+        <div class="sec-label" id="sec-related">Related components</div>
+        <div class="related-row">
+          <a class="rel-chip" href="#"><i data-lucide="mouse-pointer-click" width="13" height="13"></i>IconButton</a>
+          <a class="rel-chip" href="#"><i data-lucide="plus-circle" width="13" height="13"></i>FAB</a>
+          <a class="rel-chip" href="#"><i data-lucide="link" width="13" height="13"></i>LinkText</a>
+          <a class="rel-chip" href="#"><i data-lucide="layout-panel-top" width="13" height="13"></i>Modal</a>
+        </div>
+
+      </div>
+
+      <!-- ── SOURCE VIEW ── -->
+      <div id="view-source" style="display:none"><div id="src-overview" style="position:relative"></div>
+        <div class="comp-header" style="margin-bottom:20px">
+          <h1 class="comp-title">Button</h1>
+          <div class="comp-badges">
+            <span class="badge badge-stable"><span class="s-dot s-stable"></span>Stable</span>
+            <span class="badge badge-version">v2.4.1</span>
+          </div>
+        </div>
+
+        <div class="source-container">
+          <div class="source-bar">
+            <div class="file-path">
+              <span class="fp-seg">components</span><span class="fp-sep">/</span>
+              <span class="fp-seg">actions</span><span class="fp-sep">/</span>
+              <span class="fp-active">button.mdx</span>
+            </div>
+            <div class="source-actions">
+              <button class="src-btn"><i data-lucide="copy" width="11" height="11"></i>Copy</button>
+              <button class="src-btn"><i data-lucide="git-branch" width="11" height="11"></i>View in Git</button>
+            </div>
+          </div>
+          <div class="git-meta">
+            <div class="git-item"><i data-lucide="clock" width="11" height="11"></i>Mar 11, 2024</div>
+            <div class="git-item"><i data-lucide="user" width="11" height="11"></i>@priya</div>
+            <div class="git-item"><i data-lucide="git-commit-horizontal" width="11" height="11"></i>a3f92c1</div>
+            <div class="git-item"><i data-lucide="history" width="11" height="11"></i>14 commits</div>
+          </div>
+          <div class="editor">
+            <div class="line-nums">
+              <span class="ln">1</span>
+              <span class="ln">2</span>
+              <span class="ln">3</span>
+              <span class="ln">4</span>
+              <span class="ln">5</span>
+              <span class="ln">6</span>
+              <span class="ln">7</span>
+              <span class="ln">8</span>
+              <span class="ln">9</span>
+              <span class="ln">10</span>
+              <span class="ln">11</span>
+              <span class="ln">12</span>
+              <span class="ln">13</span>
+              <span class="ln">14</span>
+              <span class="ln">15</span>
+              <span class="ln">16</span>
+              <span class="ln">17</span>
+              <span class="ln">18</span>
+              <span class="ln">19</span>
+              <span class="ln">20</span>
+              <span class="ln">21</span>
+              <span class="ln">22</span>
+              <span class="ln">23</span>
+              <span class="ln">24</span>
+              <span class="ln">25</span>
+              <span class="ln">26</span>
+              <span class="ln">27</span>
+              <span class="ln">28</span>
+              <span class="ln">29</span>
+              <span class="ln">30</span>
+              <span class="ln">31</span>
+              <span class="ln">32</span>
+              <span class="ln">33</span>
+              <span class="ln">34</span>
+              <span class="ln">35</span>
+              <span class="ln">36</span>
+              <span class="ln">37</span>
+              <span class="ln">38</span>
+              <span class="ln">39</span>
+              <span class="ln">40</span>
+              <span class="ln">41</span>
+              <span class="ln">42</span>
+              <span class="ln">43</span>
+              <span class="ln">44</span>
+              <span class="ln">45</span>
+              <span class="ln">46</span>
+              <span class="ln">47</span>
+              <span class="ln">48</span>
+              <span class="ln">49</span>
+              <span class="ln">50</span>
+              <span class="ln">51</span>
+              <span class="ln">52</span>
+              <span class="ln">53</span>
+              <span class="ln">54</span>
+              <span class="ln">55</span>
+              <span class="ln">56</span>
+              <span class="ln">57</span>
+              <span class="ln">58</span>
+              <span class="ln">59</span>
+              <span class="ln">60</span>
+              <span class="ln">61</span>
+              <span class="ln">62</span>
+              <span class="ln">63</span>
+              <span class="ln">64</span>
+              <span class="ln">65</span>
+              <span class="ln">66</span>
+              <span class="ln">67</span>
+              <span class="ln">68</span>
+              <span class="ln">69</span>
+              <span class="ln">70</span>
+              <span class="ln">71</span>
+              <span class="ln">72</span>
+              <span class="ln">73</span>
+              <span class="ln">74</span>
+              <span class="ln">75</span>
+              <span class="ln">76</span>
+              <span class="ln">77</span>
+              <span class="ln">78</span>
+              <span class="ln">79</span>
+              <span class="ln">80</span>
+              <span class="ln">81</span>
+              <span class="ln">82</span>
+              <span class="ln">83</span>
+              <span class="ln">84</span>
+              <span class="ln">85</span>
+              <span class="ln">86</span>
+              <span class="ln">87</span>
+              <span class="ln">88</span>
+              <span class="ln">89</span>
+              <span class="ln">90</span>
+              <span class="ln">91</span>
+              <span class="ln">92</span>
+              <span class="ln">93</span>
+              <span class="ln">94</span>
+            </div>
+
+            <div class="code-content">
+<span class="cl"><span class="cc">---</span></span>
+<span class="cl"><span class="ck">component</span><span class="cp">:      </span><span class="cs">Button</span></span>
+<span class="cl"><span class="ck">status</span><span class="cp">:        </span><span class="cs">stable</span></span>
+<span class="cl"><span class="ck">version</span><span class="cp">:       </span><span class="cs">2.4.1</span></span>
+<span class="cl"><span class="ck">ai-confidence</span><span class="cp">: </span><span class="cs">high</span></span>
+<span class="cl"><span class="ck">decision-log</span><span class="cp">:  </span><span class="clink">./decisions/button-001.md</span></span>
+<span class="cl"> </span>
+<span class="cl"><span class="ck">intent</span><span class="cp">: </span><span class="cs">"Triggers discrete action. Visual weight must match</span></span>
+<span class="cl"><span class="cs">        commitment weight of the action. Never navigation."</span></span>
+<span class="cl"> </span>
+<span class="cl"><span class="ck">use-when</span><span class="cp">:</span></span>
+<span class="cl"><span class="cp">  </span><span class="cv">- "User commits to a form submission"</span></span>
+<span class="cl"><span class="cp">  </span><span class="cv">- "Confirming state change or destructive action"</span></span>
+<span class="cl"><span class="cp">  </span><span class="cv">- "Single dominant CTA per view — one primary max"</span></span>
+<span class="cl"><span class="cp">  </span><span class="cv">- "Toolbar actions with immediate effect"</span></span>
+<span class="cl"> </span>
+<span class="cl"><span class="ck">never-use-for</span><span class="cp">:</span></span>
+<span class="cl"><span class="cp">  </span><span class="cn">- "Navigation between pages or views"</span></span>
+<span class="cl"><span class="cp">  </span><span class="cn">- "Pairing Primary with Destructive"</span></span>
+<span class="cl"><span class="cp">  </span><span class="cn">- "Stacking more than 2 variant types"</span></span>
+<span class="cl"><span class="cp">  </span><span class="cn">- "Inline within body text or paragraphs"</span></span>
+<span class="cl"> </span>
+<span class="cl"><span class="ck">variants</span><span class="cp">: </span><span class="cv">[primary, secondary, ghost, destructive]</span></span>
+<span class="cl"><span class="ck">sizes</span><span class="cp">:    </span><span class="cv">[xs, sm, md, lg]</span></span>
+<span class="cl"><span class="ck">related</span><span class="cp">:  </span><span class="cv">[IconButton, FAB, LinkText, Modal]</span></span>
+<span class="cl"> </span>
+<span class="cl"><span class="cc"># ── Design Tokens (machine-readable) ──────────────────</span></span>
+<span class="cl"><span class="ck">tokens</span><span class="cp">:</span></span>
+<span class="cl"> </span>
+<span class="cl"><span class="cc">  # Colour tokens</span></span>
+<span class="cl"><span class="cp">  </span><span class="ck">color-action-primary</span><span class="cp">:</span></span>
+<span class="cl"><span class="cp">    </span><span class="ck">value</span><span class="cp">:   </span><span class="cs">"#1A1A18"</span></span>
+<span class="cl"><span class="cp">    </span><span class="ck">role</span><span class="cp">:    </span><span class="cs">fill</span></span>
+<span class="cl"><span class="cp">    </span><span class="ck">on</span><span class="cp">:      </span><span class="cs">"#FFFFFF"</span><span class="cc">  # text on primary</span></span>
+<span class="cl"><span class="cp">    </span><span class="ck">intent</span><span class="cp">: </span><span class="cs">"Primary interactive action — highest commitment"</span></span>
+<span class="cl"> </span>
+<span class="cl"><span class="cp">  </span><span class="ck">color-action-secondary</span><span class="cp">:</span></span>
+<span class="cl"><span class="cp">    </span><span class="ck">value</span><span class="cp">:   </span><span class="cs">"#F4F4F3"</span></span>
+<span class="cl"><span class="cp">    </span><span class="ck">role</span><span class="cp">:    </span><span class="cs">fill</span></span>
+<span class="cl"><span class="cp">    </span><span class="ck">on</span><span class="cp">:      </span><span class="cs">"#1A1A18"</span><span class="cc">  # text on secondary</span></span>
+<span class="cl"><span class="cp">    </span><span class="ck">intent</span><span class="cp">: </span><span class="cs">"Supporting action — reversible, lower stakes"</span></span>
+<span class="cl"> </span>
+<span class="cl"><span class="cp">  </span><span class="ck">color-action-destructive</span><span class="cp">:</span></span>
+<span class="cl"><span class="cp">    </span><span class="ck">value</span><span class="cp">:   </span><span class="cs">"#FFF1F1"</span></span>
+<span class="cl"><span class="cp">    </span><span class="ck">role</span><span class="cp">:    </span><span class="cs">fill</span></span>
+<span class="cl"><span class="cp">    </span><span class="ck">on</span><span class="cp">:      </span><span class="cs">"#A2191F"</span><span class="cc">  # text on destructive</span></span>
+<span class="cl"><span class="cp">    </span><span class="ck">border</span><span class="cp">:  </span><span class="cs">"#FECDCE"</span></span>
+<span class="cl"><span class="cp">    </span><span class="ck">intent</span><span class="cp">: </span><span class="cs">"Dangerous irreversible action — always pair with Ghost"</span></span>
+<span class="cl"> </span>
+<span class="cl"><span class="cc">  # Spacing tokens</span></span>
+<span class="cl"><span class="cp">  </span><span class="ck">spacing-inset-sm</span><span class="cp">:</span></span>
+<span class="cl"><span class="cp">    </span><span class="ck">top</span><span class="cp">:    </span><span class="cv">4px</span></span>
+<span class="cl"><span class="cp">    </span><span class="ck">right</span><span class="cp">:  </span><span class="cv">10px</span></span>
+<span class="cl"><span class="cp">    </span><span class="ck">bottom</span><span class="cp">: </span><span class="cv">4px</span></span>
+<span class="cl"><span class="cp">    </span><span class="ck">left</span><span class="cp">:   </span><span class="cv">10px</span></span>
+<span class="cl"><span class="cp">    </span><span class="ck">use-for</span><span class="cp">: </span><span class="cs">"XS and SM sizes"</span></span>
+<span class="cl"> </span>
+<span class="cl"><span class="cp">  </span><span class="ck">spacing-inset-md</span><span class="cp">:</span></span>
+<span class="cl"><span class="cp">    </span><span class="ck">top</span><span class="cp">:    </span><span class="cv">8px</span></span>
+<span class="cl"><span class="cp">    </span><span class="ck">right</span><span class="cp">:  </span><span class="cv">16px</span></span>
+<span class="cl"><span class="cp">    </span><span class="ck">bottom</span><span class="cp">: </span><span class="cv">8px</span></span>
+<span class="cl"><span class="cp">    </span><span class="ck">left</span><span class="cp">:   </span><span class="cv">16px</span></span>
+<span class="cl"><span class="cp">    </span><span class="ck">use-for</span><span class="cp">: </span><span class="cs">"MD and LG sizes"</span></span>
+<span class="cl"> </span>
+<span class="cl"><span class="cc">  # Border radius tokens</span></span>
+<span class="cl"><span class="cp">  </span><span class="ck">radius-md</span><span class="cp">:</span></span>
+<span class="cl"><span class="cp">    </span><span class="ck">value</span><span class="cp">:   </span><span class="cv">6px</span></span>
+<span class="cl"><span class="cp">    </span><span class="ck">use-for</span><span class="cp">: </span><span class="cs">"SM, MD, LG sizes"</span></span>
+<span class="cl"> </span>
+<span class="cl"><span class="cp">  </span><span class="ck">radius-sm</span><span class="cp">:</span></span>
+<span class="cl"><span class="cp">    </span><span class="ck">value</span><span class="cp">:   </span><span class="cv">4px</span></span>
+<span class="cl"><span class="cp">    </span><span class="ck">use-for</span><span class="cp">: </span><span class="cs">"XS size only"</span></span>
+<span class="cl"> </span>
+<span class="cl"><span class="cc">  # Typography tokens</span></span>
+<span class="cl"><span class="cp">  </span><span class="ck">type-label-sm</span><span class="cp">:</span></span>
+<span class="cl"><span class="cp">    </span><span class="ck">font-family</span><span class="cp">:    </span><span class="cs">"Geist, -apple-system, sans-serif"</span></span>
+<span class="cl"><span class="cp">    </span><span class="ck">font-size</span><span class="cp">:      </span><span class="cv">13px</span></span>
+<span class="cl"><span class="cp">    </span><span class="ck">font-weight</span><span class="cp">:    </span><span class="cv">500</span></span>
+<span class="cl"><span class="cp">    </span><span class="ck">line-height</span><span class="cp">:    </span><span class="cv">1.0</span></span>
+<span class="cl"><span class="cp">    </span><span class="ck">letter-spacing</span><span class="cp">: </span><span class="cv">-0.1px</span></span>
+<span class="cl"><span class="cp">    </span><span class="ck">use-for</span><span class="cp">:        </span><span class="cs">"XS, SM, MD button labels"</span></span>
+<span class="cl"> </span>
+<span class="cl"><span class="cp">  </span><span class="ck">type-label-md</span><span class="cp">:</span></span>
+<span class="cl"><span class="cp">    </span><span class="ck">font-family</span><span class="cp">:    </span><span class="cs">"Geist, -apple-system, sans-serif"</span></span>
+<span class="cl"><span class="cp">    </span><span class="ck">font-size</span><span class="cp">:      </span><span class="cv">14px</span></span>
+<span class="cl"><span class="cp">    </span><span class="ck">font-weight</span><span class="cp">:    </span><span class="cv">500</span></span>
+<span class="cl"><span class="cp">    </span><span class="ck">line-height</span><span class="cp">:    </span><span class="cv">1.0</span></span>
+<span class="cl"><span class="cp">    </span><span class="ck">letter-spacing</span><span class="cp">: </span><span class="cv">-0.1px</span></span>
+<span class="cl"><span class="cp">    </span><span class="ck">use-for</span><span class="cp">:        </span><span class="cs">"LG button label"</span></span>
+<span class="cl"> </span>
+<span class="cl"><span class="cc"># ── Size scale ─────────────────────────────────────────</span></span>
+<span class="cl"><span class="ck">size-scale</span><span class="cp">:</span></span>
+<span class="cl"><span class="cp">  </span><span class="ck">xs</span><span class="cp">: </span><span class="cv">{ height: 28px, padding: spacing-inset-sm, radius: radius-sm, label: type-label-sm }</span></span>
+<span class="cl"><span class="cp">  </span><span class="ck">sm</span><span class="cp">: </span><span class="cv">{ height: 32px, padding: spacing-inset-sm, radius: radius-md, label: type-label-sm }</span></span>
+<span class="cl"><span class="cp">  </span><span class="ck">md</span><span class="cp">: </span><span class="cv">{ height: 36px, padding: spacing-inset-md, radius: radius-md, label: type-label-sm }</span></span>
+<span class="cl"><span class="cp">  </span><span class="ck">lg</span><span class="cp">: </span><span class="cv">{ height: 44px, padding: spacing-inset-md, radius: radius-md, label: type-label-md }</span></span>
+<span class="cl"> </span>
+<span class="cl"><span class="cc"># ── Pairing rules ──────────────────────────────────────</span></span>
+<span class="cl"><span class="ck">pairings</span><span class="cp">:</span></span>
+<span class="cl"><span class="cp">  </span><span class="cv">- context: </span><span class="cs">"Modal / dialog footer"</span></span>
+<span class="cl"><span class="cp">    </span><span class="cv">primary: </span><span class="cs">confirm-action</span></span>
+<span class="cl"><span class="cp">    </span><span class="cv">ghost:   </span><span class="cs">cancel</span></span>
+<span class="cl"><span class="cp">    </span><span class="cv">rule:    </span><span class="cs">"Ghost for cancel. Never secondary — equal weight implies equal risk"</span></span>
+<span class="cl"><span class="cp">  </span><span class="cv">- context: </span><span class="cs">"Form footer"</span></span>
+<span class="cl"><span class="cp">    </span><span class="cv">primary:   </span><span class="cs">submit</span></span>
+<span class="cl"><span class="cp">    </span><span class="cv">secondary: </span><span class="cs">save-draft</span></span>
+<span class="cl"><span class="cp">    </span><span class="cv">rule:      </span><span class="cs">"Secondary for reversible supporting action"</span></span>
+<span class="cl"><span class="cp">  </span><span class="cv">- context: </span><span class="cs">"Destructive confirmation"</span></span>
+<span class="cl"><span class="cp">    </span><span class="cv">destructive: </span><span class="cs">delete-action</span></span>
+<span class="cl"><span class="cp">    </span><span class="cv">ghost:       </span><span class="cs">cancel</span></span>
+<span class="cl"><span class="cp">    </span><span class="cv">rule:        </span><span class="cs">"Destructive NEVER pairs with Primary"</span></span>
+<span class="cl"><span class="cp">  </span><span class="cv">- context: </span><span class="cs">"Toolbar"</span></span>
+<span class="cl"><span class="cp">    </span><span class="cv">ghost:  </span><span class="cs">all-actions</span></span>
+<span class="cl"><span class="cp">    </span><span class="cv">rule:   </span><span class="cs">"All ghost — no dominant action exists in toolbar"</span></span>
+<span class="cl"><span class="cc">---</span></span>
+<span class="cl"> </span>
+<span class="cl"><span class="cm"># Button</span></span>
+<span class="cl"> </span>
+<span class="cl"><span class="cp">Triggers a discrete action — form submission, confirmation,</span></span>
+<span class="cl"><span class="cp">or state change. The visual weight of the variant must match</span></span>
+<span class="cl"><span class="cp">the commitment weight of the action. Never use for navigation.</span></span>
+<span class="cl"> </span>
+<span class="cl"><span class="cm">## When to use</span></span>
+<span class="cl"> </span>
+<span class="cl"><span class="cv">- User needs to commit to a form submission</span></span>
+<span class="cl"><span class="cv">- Confirming a state change or destructive action</span></span>
+<span class="cl"><span class="cv">- Single dominant CTA per view. One primary maximum.</span></span>
+<span class="cl"><span class="cv">- Toolbar actions with immediate effect</span></span></div>
+          </div>
+          </div><!-- end editor -->
+        </div>
+      </div>
+
+
+
+      </div><!-- end article-col -->
+    </div>
+  </main>
+
+  <!-- RIGHT PANEL -->
+
+</div>
+
+<script src="https://unpkg.com/lucide@0.383.0/dist/umd/lucide.min.js"></script>
+<script>
+  function initIcons() {
+    if (typeof lucide !== 'undefined') {
+      lucide.createIcons();
+    } else {
+      setTimeout(initIcons, 50);
+    }
+  }
+  function setMode(mode, btn) {
+    document.querySelectorAll('.mt-btn').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+    document.getElementById('view-human').style.display = mode === 'human' ? 'block' : 'none';
+    document.getElementById('view-source').style.display = mode === 'source' ? 'block' : 'none';
+    if (typeof lucide !== 'undefined') lucide.createIcons();
+    // Reset scroll to top and update TOC active state
+    const main = document.querySelector('.main');
+    if (main) main.scrollTo({ top: 0, behavior: 'smooth' });
+    document.querySelectorAll('.toc-col-item').forEach(i => i.classList.remove('active'));
+    const first = document.querySelector('.toc-col-item');
+    if (first) first.classList.add('active');
+  }
+
+  function setPreview(tab, el) {
+    document.querySelectorAll('.preview-tab').forEach(t => t.classList.remove('active'));
+    el.classList.add('active');
+    document.getElementById('preview-variants').style.display = tab === 'variants' ? 'flex' : 'none';
+    document.getElementById('preview-pairings').style.display = tab === 'pairings' ? 'flex' : 'none';
+    document.getElementById('preview-examples').style.display = tab === 'examples' ? 'flex' : 'none';
+    if (typeof lucide !== 'undefined') lucide.createIcons();
+  }
+
+  function toggleAcc(trigger) {
+    const expanded = trigger.getAttribute('aria-expanded') === 'true';
+    trigger.setAttribute('aria-expanded', !expanded);
+    const body = trigger.nextElementSibling;
+    body.classList.toggle('collapsed', expanded);
+  }
+
+  function toggleLegend(trigger) {
+    const expanded = trigger.getAttribute('aria-expanded') === 'true';
+    trigger.setAttribute('aria-expanded', !expanded);
+    const body = document.getElementById('legendBody');
+    body.classList.toggle('collapsed', expanded);
+    const chevron = trigger.querySelector('.sb-acc-chevron');
+    if (chevron) chevron.style.transform = expanded ? 'rotate(-90deg)' : '';
+  }
+
+  // ── TOC — highlight active section on scroll ──
+  function initTOC() {
+    const sections = ['sec-overview','sec-when','sec-never','sec-pairings','sec-why','sec-tokens','sec-related'];
+    const tocItems = document.querySelectorAll('.toc-col-item');
+    const main = document.querySelector('.main');
+    if (!main) return;
+
+    const onScroll = () => {
+      let current = '';
+      sections.forEach(id => {
+        const el = document.getElementById(id);
+        if (el) {
+          const rect = el.getBoundingClientRect();
+          if (rect.top < 160) current = id;
+        }
+      });
+      tocItems.forEach(item => {
+        const href = item.getAttribute('href').replace('#','');
+        item.classList.toggle('active', href === current);
+      });
+    };
+
+    main.addEventListener('scroll', onScroll, { passive: true });
+
+    tocItems.forEach(item => {
+      item.addEventListener('click', e => {
+        e.preventDefault();
+        const id = item.getAttribute('href').replace('#','');
+        if (id === 'sec-overview') {
+          main.scrollTo({ top: 0, behavior: 'smooth' });
+          return;
+        }
+        const el = document.getElementById(id);
+        if (el) {
+          const offset = el.getBoundingClientRect().top + main.scrollTop - 100;
+          main.scrollTo({ top: offset, behavior: 'smooth' });
+        }
+      });
+    });
+  }
+
+  // ── AI Panel ──
+  function openAI() {
+    const panel = document.getElementById('aiPanel');
+    panel.classList.add('open');
+    setTimeout(() => {
+      const input = document.getElementById('aiPanelInput');
+      if (input) input.focus();
+      if (typeof lucide !== 'undefined') lucide.createIcons();
+    }, 50);
+  }
+
+  function closeAI() {
+    document.getElementById('aiPanel').classList.remove('open');
+  }
+
+  function sendAI() {
+    const input = document.getElementById('aiPanelInput');
+    const messages = document.getElementById('aiMessages');
+    if (!input || !input.value.trim()) return;
+
+    const userMsg = document.createElement('div');
+    userMsg.className = 'ai-msg-user';
+    userMsg.textContent = input.value;
+    messages.appendChild(userMsg);
+
+    const aiMsg = document.createElement('div');
+    aiMsg.className = 'ai-msg-ai';
+    aiMsg.innerHTML = '<div class="ai-msg-meta">noon AI · thinking...</div>';
+    messages.appendChild(aiMsg);
+    messages.scrollTop = messages.scrollHeight;
+    input.value = '';
+
+    setTimeout(() => {
+      aiMsg.innerHTML = '<div class="ai-msg-meta">noon AI · button.mdx</div>Based on the Button documentation, ' + 
+        'I can answer that. The intent is captured in button.mdx and the decision log has the full reasoning. ' +
+        '<span class="ai-msg-cite">button.mdx#L8</span>';
+      messages.scrollTop = messages.scrollHeight;
+    }, 900);
+  }
+
+  // Enter key sends
+  document.addEventListener('DOMContentLoaded', () => {
+    const field = document.getElementById('aiPanelInput');
+    if (field) {
+      field.addEventListener('keydown', e => {
+        if (e.key === 'Enter') sendAI();
+      });
+    }
+    initIcons();
+    initTOC();
+  });
+</script>
+</body>
+</html>
